@@ -31,5 +31,11 @@ jobs:
       - name: Test
         run: pnpm run test
 
+      # The fast project under v8 coverage (seconds): fails below the floors
+      # in vitest.config.ts. The statistical suites already ran in Test and
+      # take minutes under instrumentation.
+      - name: Coverage
+        run: pnpm run test:coverage
+
       - name: Build
         run: pnpm run generate

@@ -25,7 +25,7 @@ Fixes from a full read-through plus a headless play-through of the built app.
 - **Hints toggle** in the training panel: with "Show optimal play before the draw" off, the analysis is revealed only after the draw, so the mistake count measures your own decisions.
 - **1–5 keys** toggle the hold on each card.
 - **`.nvmrc` (Node 24)**; CI reads it, Netlify builds on 24, and `engines` requires it.
-- **Tests for the UI.** Components, the four pages, both workers and the analysis store had no tests; statement coverage went from 74% to 96% (233 → 321 tests), and `vitest.config.ts` now sets coverage floors.
+- **Tests for the UI.** Components, the four pages, both workers and the analysis store had no tests; statement coverage went from 74% to 96% (233 → 321 tests), and `vitest.config.ts` now sets coverage floors, which CI enforces on the fast test project (`pnpm test:coverage`; `pnpm test:coverage:full` adds the statistical suites).
 
 #### Changed
 

@@ -28,14 +28,17 @@ export default defineConfig({
     testTimeout: 60_000,
     coverage: {
       include: ['app/**/*.{ts,vue}'],
-      // Floors a few points under the measured figures (96 / 90 / 93 / 98 in
-      // December 2026, once the components and pages had tests). `pnpm
-      // test:coverage` fails below them; raise them as coverage rises.
+      // Floors a few points under what the `fast` project alone measures
+      // (91 / 82 / 87 / 95 in December 2026). `pnpm test:coverage` runs that
+      // project, in seconds, and CI fails below these; the statistical
+      // suites add about five points (`pnpm test:coverage:full`, ~6 min on
+      // CI) but guard the strategy tables through `pnpm test` anyway.
+      // Raise the floors as coverage rises.
       thresholds: {
-        statements: 92,
-        branches: 85,
-        functions: 88,
-        lines: 94
+        statements: 88,
+        branches: 79,
+        functions: 84,
+        lines: 92
       }
     },
     projects: [
