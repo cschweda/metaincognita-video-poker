@@ -10,6 +10,20 @@ const showHistory = ref(false)
 
 <template>
   <div class="training-panel">
+    <!-- Hints toggle: with hints off the analysis is revealed only after the
+         draw, so the mistake count measures the player's own decisions -->
+    <div class="tp-section">
+      <button
+        class="tp-toggle"
+        :aria-pressed="game.showHints"
+        data-test="hints-toggle"
+        @click="game.showHints = !game.showHints"
+      >
+        Show optimal play before the draw
+        <span class="tp-toggle-arrow">{{ game.showHints ? 'ON' : 'OFF' }}</span>
+      </button>
+    </div>
+
     <!-- PHASE: idle — waiting for deal -->
     <template v-if="game.phase === 'idle'">
       <div class="tp-section">
@@ -18,7 +32,12 @@ const showHistory = ref(false)
         </div>
         <div class="tp-phase-desc">
           Click <strong>DEAL</strong> to begin.
-          The optimal play will be shown after each deal.
+          <template v-if="game.showHints">
+            The optimal play will be shown after each deal.
+          </template>
+          <template v-else>
+            Hints are off: choose your holds first, and the optimal play is revealed after the draw.
+          </template>
         </div>
       </div>
     </template>
@@ -38,9 +57,24 @@ const showHistory = ref(false)
 
     <!-- PHASE: dealt — show optimal play + live analysis -->
     <template v-if="game.phase === 'dealt'">
+      <!-- Hints off: nothing about the answer until the draw -->
+      <div
+        v-if="!game.showHints"
+        class="tp-section"
+        data-test="hints-hidden"
+      >
+        <div class="tp-phase-title">
+          Your decision
+        </div>
+        <div class="tp-phase-desc">
+          Choose the cards to hold (click them, or press <strong>1</strong>–<strong>5</strong>), then <strong>DRAW</strong>.
+          The optimal play and what your choice cost are shown after the draw.
+        </div>
+      </div>
+
       <!-- Analysis failed: say so instead of spinning forever -->
       <div
-        v-if="!game.optimalPlay && game.analysisError"
+        v-else-if="!game.optimalPlay && game.analysisError"
         class="tp-section"
       >
         <div class="tp-phase-title">

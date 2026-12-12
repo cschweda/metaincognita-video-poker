@@ -92,6 +92,37 @@ describe('game store — session lifecycle', () => {
     expect(store.personaResults).toHaveLength(0)
   })
 
+  it('re-runs the bot comparison when a hand\'s analysis lands after End Session', async () => {
+    const store = useGameStore()
+    // A fast player: dealt and drawn before the worker answered
+    store.deal()
+    await vi.advanceTimersByTimeAsync(700)
+    store.draw()
+    await vi.runAllTimersAsync()
+
+    store.endSession()
+    const before = store.personaResults
+    expect(store.dealtDecks[0]!.optimalHeld).toBeUndefined()
+
+    // The exact analysis arrives: Perfect Pat must replay with it
+    pendingResolvers[0]!([option([0, 1, 2, 3, 4], 9), option([], 0.3)])
+    await flushMicrotasks()
+
+    expect(store.dealtDecks[0]!.optimalHeld).toEqual([0, 1, 2, 3, 4])
+    expect(store.sessionEnded).toBe(true)
+    expect(store.personaResults).not.toBe(before)
+    expect(store.personaResults).toHaveLength(before.length)
+  })
+
+  it('showHints is a preference that survives a session reset', async () => {
+    const store = useGameStore()
+    expect(store.showHints).toBe(true)
+    store.showHints = false
+    await playOneHand(store)
+    store.resetSession()
+    expect(store.showHints).toBe(false)
+  })
+
   it('dealing after endSession resumes the session', async () => {
     const store = useGameStore()
     await playOneHand(store)

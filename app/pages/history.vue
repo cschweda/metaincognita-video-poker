@@ -22,14 +22,32 @@ const profitTimeline = computed(() => {
   })
 })
 
-// Hoisted: computing this inside each bar's :style made rendering O(n²)
-const profitTimelineMaxAbs = computed(() =>
-  Math.max(...profitTimeline.value.map(Math.abs), 1)
-)
+// One bar per hand overflowed the card after a few hundred hands (each bar
+// carries a fixed 2px gap), so a long session is drawn as at most this many
+// bars, each showing the running profit at the end of its slice of hands.
+const MAX_TREND_BARS = 150
 
+const profitBars = computed(() => {
+  const timeline = profitTimeline.value
+  if (timeline.length <= MAX_TREND_BARS) return timeline
+  const bars: number[] = []
+  for (let b = 1; b <= MAX_TREND_BARS; b++) {
+    bars.push(timeline[Math.ceil(b * timeline.length / MAX_TREND_BARS) - 1]!)
+  }
+  return bars
+})
+
+const profitTimelineMaxAbs = computed(() => {
+  let max = 1
+  for (const v of profitBars.value) max = Math.max(max, Math.abs(v))
+  return max
+})
+
+// Net of the wager, like every other per-hand figure on this page
 const biggestWin = computed(() => {
-  if (game.handHistory.length === 0) return 0
-  return Math.max(...game.handHistory.map(h => h.payout)) * game.denomination
+  let best = 0
+  for (const h of game.handHistory) best = Math.max(best, h.payout - game.coinsBet)
+  return best * game.denomination
 })
 
 const biggestLoss = computed(() => game.coinsBet * game.denomination)
@@ -244,7 +262,7 @@ function exportHandHistory() {
             </div>
             <div class="flex items-end gap-[2px] h-20">
               <div
-                v-for="(val, i) in profitTimeline"
+                v-for="(val, i) in profitBars"
                 :key="i"
                 class="flex-1 rounded-t-sm transition-all"
                 :class="val >= 0 ? 'bg-green-500/60' : 'bg-red-500/60'"
@@ -261,7 +279,7 @@ function exportHandHistory() {
           <div class="grid grid-cols-2 gap-3">
             <div class="bg-gray-900/40 border border-gray-800/40 rounded-xl p-3 text-center">
               <div class="text-lg font-bold font-mono text-green-400">
-                ${{ biggestWin.toFixed(2) }}
+                +${{ biggestWin.toFixed(2) }}
               </div>
               <div class="text-[0.6rem] text-gray-400 uppercase">
                 Biggest Win

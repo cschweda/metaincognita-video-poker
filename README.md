@@ -409,6 +409,7 @@ The vitest suite (`tests/`) covers the parts where correctness is the product:
 
 - **Shuffle statistics** — chi-squared positional uniformity over 50k shuffles, suit-fairness in dealt hands, adjacent-card independence, seeded-PRNG determinism
 - **Hand classifiers** — the standard/Bonus/DDB classifiers (kicker boundaries included) and the Deuces Wild classifier with its ace-low wheel edge cases (A-2-3-4-5 requires a wild for the 2; A-3-4-5-6 is not a straight), plus a classifier↔pay-table row-name integrity check
+- **Components and pages** — every component, all four pages, both Web Workers and both stores have tests (happy-dom); `pnpm test:coverage` reports about 96% of statements and fails below the floors in `vitest.config.ts`
 - **Strategy tables** — every rule class graded against the exact-EV calculator at runtime, a deterministic 60k-hand-per-variant return tripwire, and an exact-EV sample audit: `tests/helpers/exactEv.ts` builds inclusion–exclusion sum tables from the app's own classifier so every hold's exact EV is a handful of lookups, and the tables are held to 0.012 pp of exact play on 200,000 deals per pay table (every deal on the two that once leaked most)
 - **Classifier hot path** — the allocation-free classifiers are pinned to the readable reference implementations over every 5-card hand, with a speed floor
 - **Persona replay** — Perfect Pat uses recorded exact-optimal holds; Almost Alice is held to the simple strategy's 99.46%; the recreational personas never discard a deuce
@@ -424,7 +425,7 @@ Static SPA deployed to **Netlify**. The `netlify.toml` configures:
 - **Publish directory:** `dist`
 - **No serverless functions** — the build is plain HTML/JS/CSS; nothing invokes Netlify Functions or edge functions
 - **SPA fallback:** All routes redirect to `/index.html` (client-side routing)
-- **Node 22** build environment
+- **Node 24** build environment (pinned in `.nvmrc`; CI and Netlify use the same major)
 
 Connect the GitHub repo to Netlify — it auto-deploys on push to `main`. Work is batched on the `staging` branch and merged to `main` in one go, since each production deploy is billed.
 
@@ -454,7 +455,7 @@ The only CSP relaxation: `'unsafe-inline'` in `script-src` and `style-src` is re
 
 - WCAG 2.1 AA baseline
 - `aria-pressed` on hold toggles, `aria-live` for results
-- Keyboard navigation (arrow keys between cards, Space/Enter for deal/draw)
+- Keyboard play: 1–5 toggle holds, Space/Enter deal and draw, arrow keys move between cards
 - Suits are told apart by shape as well as color (spades near-black, clubs green, hearts and diamonds red) — never by color alone
 - `prefers-reduced-motion` respected (all animations skippable)
 - Semantic HTML (`<table>` for pay tables, `<button>` for cards)
