@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:fast": "vitest run --project fast",
     "test:watch": "vitest --project fast",
-    "test:coverage": "VITEST_COVERAGE=1 vitest run --coverage",
+    "test:coverage": "VITEST_COVERAGE=1 vitest run --coverage --project fast",
+    "test:coverage:full": "VITEST_COVERAGE=1 vitest run --coverage",
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
