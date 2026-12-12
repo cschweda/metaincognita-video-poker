@@ -31,5 +31,11 @@ jobs:
       - name: Test
         run: pnpm run test
 
+      # Same suite under v8 coverage: fails below the floors in
+      # vitest.config.ts. Kept separate from Test because the classifier
+      # speed floor is skipped under coverage instrumentation.
+      - name: Coverage
+        run: pnpm run test:coverage
+
       - name: Build
         run: pnpm run generate
