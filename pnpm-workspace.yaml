@@ -4,3 +4,27 @@ ignoredBuiltDependencies:
   - esbuild
   - unrs-resolver
   - vue-demi
+
+# @nuxt/ui's optional editor peers (@tiptap/*) are auto-installed and were
+# stuck at 3.21.0 in the lockfile while starter-kit's own extensions floated
+# to a newer 3.x. tiptap packages must all be the same version: the mismatch
+# broke Vite's dev dependency optimization (missing export), so `pnpm dev`
+# never mounted the app. Bump these together.
+overrides:
+  '@tiptap/core': 3.35.2
+  '@tiptap/pm': 3.35.2
+  '@tiptap/starter-kit': 3.35.2
+  '@tiptap/vue-3': 3.35.2
+  '@tiptap/markdown': 3.35.2
+  '@tiptap/suggestion': 3.35.2
+  '@tiptap/extension-bubble-menu': 3.35.2
+  '@tiptap/extension-code': 3.35.2
+  '@tiptap/extension-collaboration': 3.35.2
+  '@tiptap/extension-drag-handle': 3.35.2
+  '@tiptap/extension-drag-handle-vue-3': 3.35.2
+  '@tiptap/extension-floating-menu': 3.35.2
+  '@tiptap/extension-horizontal-rule': 3.35.2
+  '@tiptap/extension-image': 3.35.2
+  '@tiptap/extension-mention': 3.35.2
+  '@tiptap/extension-node-range': 3.35.2
+  '@tiptap/extension-placeholder': 3.35.2

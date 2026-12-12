@@ -76,7 +76,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       {
         name: '6/5 (Short Pay)',
         returnPct: 95.00,
-        description: 'Full House 6, Flush 5. The worst common JoB pay table. House edge: 5% — worse than roulette (2.7% European, 5.26% American). Found in tourist traps, bars, and gas station VGTs. At this point you\'re playing a slot machine with extra steps. The only educational value: it demonstrates how far a pay table can degrade while still looking like "video poker."'
+        description: 'Full House 6, Flush 5. The worst common JoB pay table. House edge: 5% — nearly double European roulette (2.7%) and within a quarter point of American roulette (5.26%). Found in tourist traps, bars, and gas station VGTs. At this point you\'re playing a slot machine with extra steps. The only educational value: it demonstrates how far a pay table can degrade while still looking like "video poker."'
       }
     ],
     payTableTip: 'Look for 9/6 machines — they return 99.54% with optimal play. An 8/5 machine looks almost identical but returns only 97.30%. That 2.24% difference costs about $22/hour at typical play speed ($1,000/hour of throughput).'
@@ -146,7 +146,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'vs JoB: TWO PAIR ONLY PAYS 1:1. This is the single biggest change to the game\'s feel. On the 10/7 table you still always hold both pairs, but with Aces up the margin shrinks to almost nothing (1.766 vs 1.764) — and on Double Double Bonus it flips.',
       'vs JoB: Aces are held with extreme aggression. A single Ace is often worth holding over other combinations because Four Aces pays 160 coins.',
       'vs JoB/Bonus: Four 2s-4s pays 80 (vs 40 in Bonus, 25 in JoB). Low pairs become more valuable.',
-      'vs JoB: Breaking a made straight or flush to chase four to a royal is more common because the royal bonus is a larger fraction of total return.',
+      'Same as JoB: four to a royal still breaks a made flush or straight (18.64 vs 7 for the flush). The royal pays the same 4,000 coins here; what changes is everything below it.',
       'The reduced Two Pair payout means long losing streaks are common even with perfect play. Emotional discipline matters more here than in any other non-wild variant.'
     ],
     strategyComplexity: 'Intermediate. ~35 ranked entries. The Two Pair change forces you to re-learn several JoB habits. Most JoB players lose money when they switch to Double Bonus without adjusting strategy.',
@@ -247,7 +247,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'Strategy depends on how many deuces you are dealt (0, 1, 2, 3, or 4).',
       'With 0 deuces: play similar to JoB but more aggressively toward straights and flushes.',
       'With 1 deuce: hold the deuce plus any paying combination; chase straights and flushes.',
-      'With 2 deuces: hold a made wild royal, five of a kind or straight flush pat; with quads (pair + deuces) discard the kicker and draw at five of a kind; otherwise hold just the two deuces.',
+      'With 2 deuces: hold a made wild royal, five of a kind or straight flush pat; with quads (pair + deuces) discard the kicker and draw at five of a kind. Next, keep two suited royal cards with the deuces (four to a wild royal: 4.62 vs 3.25 for the bare deuces), then two suited connectors 6-7 or higher (3.34 vs 3.25). Otherwise hold just the two deuces — even out of a pat flush or straight.',
       'With 3 deuces: hold all five for a wild royal, or for five of a kind in Tens through Aces. Otherwise hold JUST the three deuces — even breaking a pat five of a kind in 3s–9s (15.06 vs 15.00 exact EV).',
       'With 4 deuces: hold all five cards — Four Deuces pays 200 coins.',
       'Pairs and Two Pair do NOT pay in Deuces Wild — don\'t hold them unless they\'re part of a better draw.'
@@ -259,7 +259,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'vs JoB: NEVER DISCARD A DEUCE. This is rule #1. A deuce is always the most valuable card in your hand.',
       'With 0 deuces: Play more aggressively toward straights and flushes than in JoB, because pairs don\'t pay.',
       'With 1 deuce: The deuce + any pair = Three of a Kind (paying hand). Chase flushes and straights aggressively.',
-      'With 2 deuces: Two deuces + any natural pair = Four of a Kind — but discard the fifth card and draw at Five of a Kind. Otherwise just hold the two deuces.',
+      'With 2 deuces: Two deuces + any natural pair = Four of a Kind — but discard the fifth card and draw at Five of a Kind. Two suited royal cards (four to a wild royal) or suited connectors 6-7 and up stay with the deuces; otherwise just hold the two deuces.',
       'With 3 deuces: Hold just the three deuces unless the other two cards complete a wild royal or a five of a kind in Tens through Aces. A pat Five of a Kind in 3s–9s is worth breaking — three bare deuces average slightly more (15.06 vs 15.00).',
       'With 4 deuces: Hold all five cards. Four Deuces pays 200 coins — the second-highest hand.'
     ],

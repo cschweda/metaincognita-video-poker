@@ -49,6 +49,11 @@ export const useGameStore = defineStore('game', () => {
   const payTableId = ref<string>('job-9-6')
   const denomination = ref<number>(0.25)
   const coinsBet = ref<number>(5)
+  // Show the optimal play while the player is still deciding. Off = quiz
+  // mode: the analysis is revealed only after the draw, so the mistake count
+  // measures the player's own decisions. A preference, not session state —
+  // it survives resetSession.
+  const showHints = ref<boolean>(true)
 
   // --- Game state ---
   const phase = ref<GamePhase>('idle')
@@ -275,6 +280,9 @@ export const useGameStore = defineStore('game', () => {
       const entry = dealtDecks.value[deckEntryIndex]
       if (entry && entry.cards.every((cd, i) => cd.id === dealtCards[i]!.id)) {
         entry.optimalHeld = options[0]?.heldIndices ?? []
+        // The session was ended before this analysis landed, so Perfect Pat
+        // replayed this hand from the strategy table; replay with the exact hold
+        if (sessionEnded.value && deckEntryIndex < stats.value.handsPlayed) endSession()
       }
 
       // If the player already drew this hand, back-fill mistake tracking
@@ -570,6 +578,7 @@ export const useGameStore = defineStore('game', () => {
     payTableId,
     denomination,
     coinsBet,
+    showHints,
     phase,
     credits,
     hand,

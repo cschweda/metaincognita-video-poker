@@ -533,7 +533,7 @@ function ddbStrategy(cards: Card[]): number[] {
     return indicesOf(cards, c => c.rank === 14)
   }
 
-  // Two pair containing aces: hold only the aces (1.90 vs 1.68 for both pairs)
+  // Two pair containing aces: hold only the aces (1.92 vs 1.68 for both pairs)
   if (counts[0] === 2 && counts[1] === 2 && rc.get(14) === 2) {
     return indicesOf(cards, c => c.rank === 14)
   }
