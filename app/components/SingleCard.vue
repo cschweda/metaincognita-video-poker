@@ -15,6 +15,18 @@ const emit = defineEmits<{
   toggleHold: []
 }>()
 
+/**
+ * A pointer click focuses the button in Chromium and Firefox, and a focused
+ * button swallows the next Space/Enter as its own click — so "click the
+ * cards, hit Space to draw" toggled the last card instead of drawing. A
+ * pointer click (detail > 0) therefore gives the focus back; a keyboard
+ * activation (detail === 0) keeps it, so arrow-key players stay on the card.
+ */
+function onToggle(e: MouseEvent) {
+  emit('toggleHold')
+  if (e.detail > 0) (e.currentTarget as HTMLElement | null)?.blur()
+}
+
 const suitColor = computed(() =>
   props.card ? SUIT_COLORS[props.card.suit] : '#666'
 )
@@ -52,7 +64,7 @@ const ariaLabel = computed(() => {
       :aria-pressed="isHeld"
       :aria-label="ariaLabel"
       :disabled="!canHold"
-      @click="emit('toggleHold')"
+      @click="onToggle"
     >
       <div
         class="card__inner"
@@ -122,7 +134,7 @@ const ariaLabel = computed(() => {
       tabindex="-1"
       :aria-pressed="isHeld"
       :aria-label="card ? `${isHeld ? 'Cancel' : 'Hold'} ${RANK_LABELS[card.rank]} of ${card.suit}` : 'Hold'"
-      @click="emit('toggleHold')"
+      @click="onToggle"
     >
       {{ isHeld ? 'CANCEL' : 'HOLD' }}
     </button>

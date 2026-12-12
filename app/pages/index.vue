@@ -27,13 +27,48 @@ function openRules(variant: string) {
   rulesOpen.value = true
 }
 
+// A session is in progress once a hand has been dealt. Starting a game or
+// changing the denomination replaces it, so both ask first — they used to
+// wipe the hand history silently, while the footer's Game link resumed it.
+const sessionActive = computed(() => game.stats.handsPlayed > 0 || game.phase !== 'idle')
+
+const confirmOpen = ref(false)
+let pendingAction: (() => void) | null = null
+
+function confirmIfSessionActive(action: () => void) {
+  if (!sessionActive.value) {
+    action()
+    return
+  }
+  pendingAction = action
+  confirmOpen.value = true
+}
+
+function confirmNewSession() {
+  confirmOpen.value = false
+  pendingAction?.()
+  pendingAction = null
+}
+
+function cancelNewSession() {
+  confirmOpen.value = false
+  pendingAction = null
+}
+
 function startGame(tableId?: string) {
   const id = tableId || selectedTable.value
   selectedTable.value = id
-  // Reset FIRST so phase is idle, then set pay table
-  game.resetSession()
-  game.setPayTable(id)
-  router.push('/game')
+  confirmIfSessionActive(() => {
+    // Reset FIRST so phase is idle, then set pay table
+    game.resetSession()
+    game.setPayTable(id)
+    router.push('/game')
+  })
+}
+
+function changeDenomination(value: number) {
+  if (value === game.denomination) return
+  confirmIfSessionActive(() => game.setDenomination(value))
 }
 </script>
 
@@ -48,6 +83,59 @@ function startGame(tableId?: string) {
           Choose your variant, pay table, and denomination to begin
         </p>
       </div>
+
+      <!-- Session in progress: offer the way back before anything that resets it -->
+      <div
+        v-if="sessionActive"
+        class="bg-primary-500/10 border border-primary-500/40 rounded-lg px-4 py-3 flex items-center justify-between gap-3 flex-wrap"
+        data-test="resume-banner"
+      >
+        <div class="text-sm text-gray-200">
+          Session in progress:
+          <strong class="text-white">{{ game.payTable.variant }} {{ game.payTable.shortName }}</strong>,
+          {{ game.stats.handsPlayed }} {{ game.stats.handsPlayed === 1 ? 'hand' : 'hands' }} played.
+          <span class="text-gray-400">Starting a game below begins a new session.</span>
+        </div>
+        <UButton
+          to="/game"
+          color="primary"
+          size="sm"
+        >
+          Resume Session
+        </UButton>
+      </div>
+
+      <UModal
+        v-model:open="confirmOpen"
+        title="Start a new session?"
+        close-icon="i-lucide-x"
+      >
+        <template #body>
+          <div class="space-y-3 text-sm">
+            <p class="text-gray-300">
+              This ends your current session of
+              <strong class="text-white">{{ game.stats.handsPlayed }} {{ game.stats.handsPlayed === 1 ? 'hand' : 'hands' }}</strong>
+              on {{ game.payTable.variant }} {{ game.payTable.shortName }} and clears its hand history.
+            </p>
+            <div class="flex gap-2 justify-end pt-2">
+              <UButton
+                variant="ghost"
+                color="neutral"
+                @click="cancelNewSession"
+              >
+                Keep Session
+              </UButton>
+              <UButton
+                color="primary"
+                data-test="confirm-new-session"
+                @click="confirmNewSession"
+              >
+                Start New Session
+              </UButton>
+            </div>
+          </div>
+        </template>
+      </UModal>
 
       <!-- Variant grid — 3 columns. The whole card is a mouse hit area;
            the title button is the keyboard/AT path (the card itself can't be
@@ -198,16 +286,16 @@ function startGame(tableId?: string) {
             :class="game.denomination === d
               ? 'border-primary-500 bg-primary-500/10 text-white'
               : 'border-gray-700/50 bg-gray-900/60 text-gray-400 hover:border-gray-600'"
-            @click="game.setDenomination(d)"
+            @click="changeDenomination(d)"
           >
             ${{ d.toFixed(2) }}
           </button>
         </div>
         <p
-          v-if="game.stats.handsPlayed > 0 || game.phase !== 'idle'"
+          v-if="sessionActive"
           class="text-xs text-gray-400 mt-2"
         >
-          Every figure in a session is priced at its denomination, so changing it starts a new session — the same as PLAY.
+          Every figure in a session is priced at its denomination, so changing it starts a new session — you will be asked first.
         </p>
       </div>
 

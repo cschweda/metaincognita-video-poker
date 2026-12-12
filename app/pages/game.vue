@@ -10,8 +10,12 @@ function requestVariantChange(tableId: string) {
   const newVariant = PAY_TABLES[tableId]?.variant
   const currentVariant = game.payTable.variant
 
-  // Same variant (or no session to lose) — just switch
-  if (newVariant === currentVariant || game.stats.handsPlayed === 0) {
+  // The tab of the game already being played is not a "reset to the first
+  // pay table" button: on 8/5 it used to jump silently back to 9/6
+  if (newVariant === currentVariant) return
+
+  // No session to lose — just switch
+  if (game.stats.handsPlayed === 0) {
     game.setPayTable(tableId)
     return
   }
@@ -44,6 +48,17 @@ function onGlobalKeydown(e: KeyboardEvent) {
   // Never steal Enter/Space from interactive elements — buttons, links,
   // selects and modal controls must keep their native keyboard behavior.
   const target = e.target as HTMLElement
+
+  // 1-5 toggle the hold on that card, as on a machine's button deck. Digits
+  // mean nothing to a focused button or link, so only text entry and open
+  // dialogs are exempt.
+  if (e.key >= '1' && e.key <= '5' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (target.closest('select, input, textarea, [role="dialog"]')) return
+    if (e.repeat) return
+    game.toggleHold(Number(e.key) - 1)
+    return
+  }
+
   if (target.closest('button, a, select, input, textarea, [role="dialog"]')) return
 
   if (e.key === ' ' || e.key === 'Enter') {
@@ -72,16 +87,30 @@ function onActivity() {
   resetTimeout()
 }
 
+/**
+ * A pointer click leaves the clicked button focused (Chromium, Firefox), and
+ * a focused button takes the next Space/Enter as its own click — so after
+ * clicking a toggle in a side panel, "Space to deal" re-fired that toggle.
+ * Pointer clicks (detail > 0) hand the focus back; keyboard activations
+ * (detail === 0) keep it, and dialogs manage their own focus.
+ */
+function onPointerClick(e: MouseEvent) {
+  resetTimeout()
+  if (e.detail === 0) return
+  const button = (e.target as HTMLElement | null)?.closest?.('button')
+  if (button && !button.closest('[role="dialog"]')) button.blur()
+}
+
 onMounted(() => {
   document.addEventListener('keydown', onGlobalKeydown)
-  document.addEventListener('click', onActivity)
+  document.addEventListener('click', onPointerClick)
   document.addEventListener('keydown', onActivity)
   resetTimeout()
 })
 
 onUnmounted(() => {
   document.removeEventListener('keydown', onGlobalKeydown)
-  document.removeEventListener('click', onActivity)
+  document.removeEventListener('click', onPointerClick)
   document.removeEventListener('keydown', onActivity)
   if (timeoutTimer) clearTimeout(timeoutTimer)
 })

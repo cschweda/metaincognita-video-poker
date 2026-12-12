@@ -47,7 +47,7 @@ export const PERSONAS: BotPersona[] = [
   {
     id: 'gut-feel-gary',
     name: 'Gut-Feel Gary',
-    description: 'Makes common recreational mistakes: always holds kickers, never breaks a paying hand for a draw, prefers high cards over low pairs. Typical casino tourist.',
+    description: 'Makes common recreational mistakes: keeps a kicker with three of a kind and an Ace with a low pair, never breaks a paying hand for a draw, holds every high card he is dealt and ignores straight and flush draws. Typical casino tourist.',
     style: 'Recreational mistakes',
     expectedReturn: '92.6% on 9/6 JoB'
   },
@@ -150,10 +150,10 @@ export function almostAliceHold(cards: Card[]): number[] {
 
 /**
  * Gut-Feel Gary — common recreational mistakes.
- * - Always holds a kicker alongside a pair
+ * - Holds a kicker with three of a kind, and an Ace kicker with a low pair
  * - Never breaks a paying hand (even for a better draw)
- * - Prefers high cards over low pairs
- * - Holds Ace even when low pair is better
+ * - Holds every high card (even three unsuited ones)
+ * - Never draws to a straight or flush
  */
 export function gutFeelGaryHold(cards: Card[]): number[] {
   const { rankCounts: rc, counts, isFlush: fl, isStraight: st } = handShape(cards)
@@ -197,13 +197,7 @@ export function gutFeelGaryHold(cards: Card[]): number[] {
 
   // Gary holds ALL high cards (even 3 unsuited ones — mistake)
   const highIndices = cards.map((c, i) => c.rank >= 11 ? i : -1).filter(i => i >= 0)
-  if (highIndices.length > 0) return highIndices
-
-  // Holds any Ace
-  const aceIdx = cards.findIndex(c => c.rank === 14)
-  if (aceIdx >= 0) return [aceIdx]
-
-  return []
+  return highIndices
 }
 
 /**

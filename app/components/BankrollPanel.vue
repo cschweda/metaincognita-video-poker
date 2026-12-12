@@ -212,7 +212,7 @@ const netResult = computed(() => {
           SESSION COMPLETE
         </div>
         <div class="bp-complete-note">
-          Bot comparison ready. See how Perfect Pat, Almost Alice, and Gut-Feel Gary would have played your hands.
+          Bot comparison ready. See how Perfect Pat, Almost Alice, Gut-Feel Gary and Superstitious Sam would have played your hands.
         </div>
         <a
           href="#bot-comparison"
