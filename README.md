@@ -415,7 +415,7 @@ The vitest suite (`tests/`) covers the parts where correctness is the product:
 - **Persona replay** — Perfect Pat uses recorded exact-optimal holds; Almost Alice is held to the simple strategy's 99.46%; the recreational personas never discard a deuce
 - **Async EV analysis** — worker race handling: drawing before the analysis lands back-fills mistake stats when it arrives; worker failure recovery
 
-The suite is split into a `fast` project (`pnpm test:fast`, a few seconds) and a `statistical` project (the 50k-shuffle, 60k-hand, exact-EV and classifier-identity suites). CI runs lint → typecheck → full test → build on every push and pull request, and the Netlify build gates deploys on lint + typecheck + fast tests.
+The suite is split into a `fast` project (`pnpm test:fast`, a few seconds) and a `statistical` project (the 50k-shuffle, 60k-hand, exact-EV and classifier-identity suites). CI runs lint → typecheck → full test → coverage floors (fast project) → build on every push and pull request, and the Netlify build gates deploys on lint + typecheck + fast tests.
 
 ## Deployment
 
