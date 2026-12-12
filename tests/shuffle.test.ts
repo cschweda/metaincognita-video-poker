@@ -20,6 +20,15 @@ describe('createDeck', () => {
   })
 })
 
+// Chi-squared critical value for 51 degrees of freedom (52 cards − 1).
+// These tests draw from the real CSPRNG, so any threshold fails a fair
+// shuffle at its own p-value. The old one (86.66) was the p < 0.001 value for
+// 50 df, and five comparisons against it failed CI about once in 200 runs.
+// 115 is p ≈ 1e-6 (Wilson–Hilferty): a false alarm is about one run in
+// 200,000, while a broken shuffle (a stuck or skipped position) scores in
+// the thousands.
+const CHI2_51DF_CRITICAL = 115
+
 describe('shuffle', () => {
   it('returns all 52 cards (no loss or duplication)', () => {
     const deck = createDeck()
@@ -62,7 +71,7 @@ describe('shuffle', () => {
   // ── Positional uniformity (chi-squared) ──
   // Each card should appear at each position with equal probability.
   // Over N shuffles of a 52-card deck, expected count per (card, position) = N/52.
-  // Chi-squared with 51 df: p < 0.001 critical value ≈ 86.66.
+  // Chi-squared with 51 df against CHI2_51DF_CRITICAL.
   // We test a sample of 4 positions to keep runtime reasonable.
   it('distributes cards uniformly across positions (chi-squared, 50k shuffles)', () => {
     const deck = createDeck()
@@ -83,8 +92,7 @@ describe('shuffle', () => {
       }
     }
 
-    // Chi-squared critical value for 51 df at p < 0.001
-    const criticalValue = 86.66
+    const criticalValue = CHI2_51DF_CRITICAL
 
     for (let p = 0; p < testPositions.length; p++) {
       let chiSq = 0
@@ -173,10 +181,9 @@ describe('shuffle', () => {
       chiSq += (observed - expected) ** 2 / expected
     }
 
-    // Chi-squared critical value for 51 df at p < 0.001 ≈ 86.66
     expect(
       chiSq,
       `First-card chi-squared ${chiSq.toFixed(2)} exceeds critical value`
-    ).toBeLessThan(86.66)
+    ).toBeLessThan(CHI2_51DF_CRITICAL)
   })
 })

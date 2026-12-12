@@ -4,6 +4,34 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Whole-App Assessment — Gameplay, Rules Text, Tooling
+
+Fixes from a full read-through plus a headless play-through of the built app.
+
+#### Fixed
+
+- **Space/Enter toggled a card instead of drawing.** A mouse click left the clicked card (or any side-panel button) focused, and a focused button takes the next Space/Enter as its own click. Pointer clicks on the game page now hand the focus back; keyboard activations keep it, so arrow-key play is unchanged.
+- **Starting a game silently wiped the session.** Play Now, PLAY and a denomination change now ask first when a session is in progress, the home page offers Resume Session, and the browser asks before a reload or closed tab discards a session.
+- **The active variant tab reset the pay table.** Clicking "Jacks or Better" while on 8/5 jumped back to 9/6; it is now a no-op.
+- **Perfect Pat could replay from the strategy table.** If the session was ended before a hand's exact analysis landed, the comparison was never refreshed; it now re-runs when the analysis arrives.
+- **History:** the profit trend overflowed its card in long sessions (one bar per hand; now at most 150 bars), and Biggest Win showed the gross payout where the rest of the page is net.
+- **Rules text:** Deuces Wild with two deuces omitted four to a wild royal (4.62 vs 3.25) and suited connectors 6-7 and up (3.34 vs 3.25); Double Bonus claimed royal draws break made hands "more often" than in Jacks or Better (same play, same royal); 6/5 Jacks or Better was called worse than American roulette (5% vs 5.26%).
+- **Gut-Feel Gary's description** now says what he does (kicker with trips, Ace with a low pair, every high card, no draws); the session-complete note names all four bots.
+- **`pnpm dev` never mounted the app.** The lockfile mixed two `@tiptap` versions (optional Nuxt UI editor peers), which broke Vite's dependency optimization; they are pinned together in `pnpm-workspace.yaml`.
+- **Flaky shuffle test.** The chi-squared threshold was the 50-df value at p < 0.001 against the real CSPRNG, so CI failed about once in 200 runs; it is now the 51-df value at p ≈ 1e-6.
+
+#### Added
+
+- **Hints toggle** in the training panel: with "Show optimal play before the draw" off, the analysis is revealed only after the draw, so the mistake count measures your own decisions.
+- **1–5 keys** toggle the hold on each card.
+- **`.nvmrc` (Node 24)**; CI reads it, Netlify builds on 24, and `engines` requires it.
+- **Tests for the UI.** Components, the four pages, both workers and the analysis store had no tests; statement coverage went from 74% to 96% (233 → 321 tests), and `vitest.config.ts` now sets coverage floors.
+
+#### Changed
+
+- **`pnpm test:coverage` printed no report**: the classifier speed-floor test fails under coverage instrumentation and aborted the run. It is skipped there (and only there).
+- **Dependencies** updated within their ranges (Nuxt 4.7.1, Nuxt UI 4.13.2, Vue 3.5.47, ESLint 10.17) and happy-dom to 21 for its advisories: 37 audit findings down to 26, all in build- and test-time packages.
+
 ### Whole-App Audit — Teaching Copy, Small Logic Bugs, Headers
 
 A read-through of the whole app, with every numeric claim in the rules text and README re-run through the app's own exact-EV calculator.

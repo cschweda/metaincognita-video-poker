@@ -27,7 +27,16 @@ export default defineConfig({
     // 5s default on slower CI runners
     testTimeout: 60_000,
     coverage: {
-      include: ['app/**/*.{ts,vue}']
+      include: ['app/**/*.{ts,vue}'],
+      // Floors a few points under the measured figures (96 / 90 / 93 / 98 in
+      // December 2026, once the components and pages had tests). `pnpm
+      // test:coverage` fails below them; raise them as coverage rises.
+      thresholds: {
+        statements: 92,
+        branches: 85,
+        functions: 88,
+        lines: 94
+      }
     },
     projects: [
       {

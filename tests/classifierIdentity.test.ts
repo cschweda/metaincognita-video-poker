@@ -174,7 +174,10 @@ describe('classifier hot path', () => {
     }
   }, 300_000)
 
-  it('covers the whole deck four ways in under 3 seconds', () => {
+  // A wall-clock floor is meaningless under v8 coverage instrumentation (the
+  // same loop takes ~3.3 s instrumented), and its failure used to abort
+  // `pnpm test:coverage` before any report was printed.
+  it.skipIf(!!process.env.VITEST_COVERAGE)('covers the whole deck four ways in under 3 seconds', () => {
     // The allocating reference path needs ~8 s here on an M-series laptop;
     // the allocation-free classifiers need well under 1 s.
     const start = performance.now()
