@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { optimalHoldDescription, optimalHoldReason } from '../app/utils/optimalPlayText'
 import { cards, hold } from './helpers/nuxtGlobals'
+import { PAY_TABLES } from '../app/utils/payTables'
 
 describe('optimal play copy', () => {
   it('is empty until an analysis exists', () => {
@@ -33,6 +34,32 @@ describe('optimal play copy', () => {
     expect(text).not.toContain('Four of a Kind')
     expect(text).toContain('Total win probability: 28.7%.')
     expect(text).toContain('Next best option is 27.2% worse in EV.')
+  })
+
+  it('with a pay table, ranks outcomes by what they add to the EV: a royal draw names the royal', () => {
+    // Four to a royal (K-Q-J-T suited) on 9/6: the 2.1% royal is 17 of the 18.6 EV
+    const best = hold([0, 1, 2, 3], 18.617, cards('Ts Js Qs Ks'), {
+      'Nothing': 24 / 47, 'Jacks or Better': 9 / 47, 'Flush': 7 / 47, 'Straight': 5 / 47,
+      'Straight Flush': 1 / 47, 'Royal Flush': 1 / 47
+    })
+    const second = hold([0, 1, 2, 3, 4], 6, cards('Ts Js Qs Ks 4s'))
+    const text = optimalHoldReason(best, [best, second], PAY_TABLES['job-9-6'], 5)
+    expect(text).toMatch(/^2\.1% chance of Royal Flush, 2\.1% chance of Straight Flush, 14\.9% chance of Flush\./)
+    expect(text).toContain('Total win probability: 48.9%.')
+    // Without a pay table the order falls back to probability
+    expect(optimalHoldReason(best, [best, second])).toMatch(/^19\.1% chance of Jacks or Better/)
+  })
+
+  it('keeps a second decimal for outcomes under 1%', () => {
+    const best = hold([0, 1, 2], 1.4, cards('Js Qs Ks'), { 'Nothing': 0.7, 'Jacks or Better': 0.2991, 'Royal Flush': 0.000925 })
+    expect(optimalHoldReason(best, [best], PAY_TABLES['job-9-6'], 5)).toContain('0.09% chance of Royal Flush')
+  })
+
+  it('does not claim a draw risks a pat hand when discarding is worth exactly the same', () => {
+    const dealt = cards('7s 7h 7d 7c As')
+    const pat = hold([0, 1, 2, 3, 4], 25, dealt, { 'Four of a Kind': 1 })
+    const drawOne = hold([0, 1, 2, 3], 25, dealt, { 'Four of a Kind': 1 })
+    expect(optimalHoldReason(pat, [pat, drawOne])).toBe('Already a made hand — a draw cannot improve it.')
   })
 
   it('calls a near-tie marginal', () => {

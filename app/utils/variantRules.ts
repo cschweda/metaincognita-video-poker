@@ -51,7 +51,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'Never break a flush or straight unless you have four to a royal flush.',
       'Three to a royal flush beats everything except a made paying hand or four to a straight flush — with one wrinkle: the weakest royal draws (Ace-high with a Ten) can lose to four to a flush.'
     ],
-    strategyComplexity: 'Beginner-friendly. ~30 ranked entries in the full strategy, but a simplified 16-line "simple strategy" captures 99.46% return (only 0.08% less than perfect). The most learnable variant.',
+    strategyComplexity: 'Beginner-friendly. ~30 ranked entries in the full strategy, but a simplified 16-line "simple strategy" captures 99.46% return (only 0.09% less than perfect). The most learnable variant.',
     payTableVariants: [
       {
         name: '9/6 (Full Pay)',

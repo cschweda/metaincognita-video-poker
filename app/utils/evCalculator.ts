@@ -16,7 +16,8 @@ export interface HoldAnalysis {
  * Analyze all 32 possible hold patterns for a dealt hand.
  * For each pattern, evaluate every possible draw outcome and compute the EV.
  *
- * Returns all 32 options sorted by EV descending.
+ * Returns all 32 options sorted by EV descending; on an exact tie the hold
+ * that keeps more cards comes first.
  */
 export function analyzeHand(
   dealt: Card[],
@@ -93,8 +94,14 @@ export function analyzeHand(
     })
   }
 
-  // Sort by EV descending
-  results.sort((a, b) => b.expectedValue - a.expectedValue)
+  // Sort by EV descending. Exactly tied holds (quads with or without the
+  // kicker, four deuces with or without the fifth card) list the one that
+  // keeps more cards first, so the recommended play never discards a card
+  // for nothing. Equal EVs are equal doubles here: each is one correctly
+  // rounded division of exact integers.
+  results.sort((a, b) =>
+    b.expectedValue - a.expectedValue || b.heldIndices.length - a.heldIndices.length
+  )
 
   return results
 }

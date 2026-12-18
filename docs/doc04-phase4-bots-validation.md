@@ -50,7 +50,7 @@ The retroactive approach avoids complexity: no parallel game states during live 
 
 **Almost-Alice:**
 - Implements the "simple strategy" — a simplified version of optimal strategy published by the Wizard of Odds
-- Sacrifices ~0.08% in return for a much shorter, easier-to-memorize strategy list (~15 entries instead of 30+)
+- Sacrifices ~0.09% in return for a much shorter, easier-to-memorize strategy list (~15 entries instead of 30+)
 - Expected session return: 99.46% on JoB 9/6
 - The gap between Alice and Pat shows the cost of simplification (very small — proving that simple strategy is "good enough" for most players)
 

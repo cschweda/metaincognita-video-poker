@@ -162,7 +162,8 @@ describe('strategy tables vs exact EV (200k-deal sample per pay table)', () => {
       const optimalPct = (sumOpt / N5) * 100
       const lossPP = ((sumOpt - sumTable) / N5) * 100
       expect(Math.abs(optimalPct - pt.returnPct), `${id}: exact optimal ${optimalPct.toFixed(4)}% vs published ${pt.returnPct}%`).toBeLessThan(0.005)
-      expect(lossPP, `${id}: table loses ${lossPP.toFixed(4)} pp vs exact over every deal`).toBeLessThan(0.008)
+      // Measured 2026-12-18: Double Bonus 0.0037, Deuces Wild 0.0046
+      expect(lossPP, `${id}: table loses ${lossPP.toFixed(4)} pp vs exact over every deal`).toBeLessThan(0.005)
     }
   }, 300_000)
 })

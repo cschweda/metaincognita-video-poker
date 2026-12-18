@@ -278,7 +278,7 @@ The foundational game and the best starting point for learning. Standard 52-card
 | 7/5 | 7 | 5 | 96.15% | Below average. Found in airports and tourist traps. |
 | 6/5 | 6 | 5 | 95.00% | Worst common variant. Costs ~$45/hr vs 9/6. |
 
-**Strategy complexity:** ~30 ranked entries. A simplified "simple strategy" with 16 lines sacrifices only 0.08% return. The most learnable variant.
+**Strategy complexity:** ~30 ranked entries. A simplified "simple strategy" with 16 lines sacrifices only 0.09% return. The most learnable variant.
 
 ### Bonus Poker (8/5 full-pay)
 
@@ -347,11 +347,11 @@ The `/analysis` page runs batch simulations across all variants with optimal pla
 | RNG (batch simulation) | Seeded xorshift32 + Fisher-Yates — fast and reproducible, seeded from `crypto.getRandomValues` |
 | Hand classification | Deterministic, verified against standard rankings |
 | In-game EV | Exhaustive enumeration — mathematically exact |
-| Simulation strategy | Strategy tables graded over every possible deal — 0.001 to 0.006 percentage points behind exact play |
+| Simulation strategy | Strategy tables graded over every possible deal — 0.001 to 0.005 percentage points behind exact play |
 | Pay table payouts | From Wizard of Odds published values |
 | Theoretical returns | From Wizard of Odds published values |
 
-The only approximation in simulation is the penalty-card residue a ranked strategy list cannot express. Measured exhaustively, it touches 0.2% of 9/6 Jacks or Better deals at an average 0.006 EV/coin — 0.001 percentage points of return; the largest residue on any table is 0.006 points (10/7 Double Bonus).
+The only approximation in simulation is the penalty-card residue a ranked strategy list cannot express. Measured exhaustively, it touches 0.2% of 9/6 Jacks or Better deals at an average 0.006 EV/coin — 0.001 percentage points of return; the largest residue on any table is 0.005 points (8/5 Bonus Poker).
 
 ## Reference Sources
 
