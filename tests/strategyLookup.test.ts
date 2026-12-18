@@ -270,6 +270,56 @@ describe('Double Bonus 10/7 — exhaustive-audit rule classes', () => {
   })
 })
 
+describe('Double Bonus 10/7 — penalty-card rules (2026-12-18)', () => {
+  it('keeps a pair of 2s-4s over a strong 3-card straight-flush draw', () => {
+    expectOptimal('double-bonus-10-7', [c(2, 'spades'), c(2, 'hearts'), c(9, 'diamonds'), c(11, 'diamonds'), c(12, 'diamonds')])
+    expectOptimal('double-bonus-10-7', [c(4, 'spades'), c(4, 'hearts'), c(9, 'diamonds'), c(10, 'diamonds'), c(11, 'diamonds')])
+  })
+
+  it('still breaks a pair of 5s-10s for that draw', () => {
+    const hand = [c(6, 'spades'), c(6, 'hearts'), c(9, 'diamonds'), c(11, 'diamonds'), c(12, 'diamonds')]
+    expect(fastOptimalHold(hand, PAY_TABLES['double-bonus-10-7']!)).toEqual([2, 3, 4])
+    expectOptimal('double-bonus-10-7', hand)
+  })
+
+  it('holds ace + high card when the discards cost the ace a flush card and a wheel card', () => {
+    const hand = [c(2, 'spades'), c(3, 'spades'), c(6, 'hearts'), c(14, 'hearts'), c(11, 'diamonds')]
+    expect(fastOptimalHold(hand, PAY_TABLES['double-bonus-10-7']!)).toEqual([3, 4])
+    expectOptimal('double-bonus-10-7', hand)
+  })
+
+  it('holds the ace alone when it has no flush penalty', () => {
+    const hand = [c(3, 'spades'), c(6, 'spades'), c(8, 'clubs'), c(14, 'hearts'), c(11, 'diamonds')]
+    expect(fastOptimalHold(hand, PAY_TABLES['double-bonus-10-7']!)).toEqual([3])
+    expectOptimal('double-bonus-10-7', hand)
+  })
+})
+
+describe('exact-EV analyzer tie-breaks', () => {
+  function best(payTableId: string, hand: Card[]) {
+    const ids = new Set(hand.map(h => h.id))
+    return analyzeHand(hand, PAY_TABLES[payTableId]!, createDeck().filter(card => !ids.has(card.id)), 5)
+  }
+
+  it('recommends standing pat on quads when discarding the kicker is worth the same', () => {
+    const options = best('job-9-6', [c(7, 'spades'), c(7, 'hearts'), c(7, 'diamonds'), c(7, 'clubs'), c(14, 'spades')])
+    expect(options[0]!.heldIndices).toEqual([0, 1, 2, 3, 4])
+    expect(options[1]!.heldIndices).toEqual([0, 1, 2, 3])
+    expect(options[1]!.expectedValue).toBe(options[0]!.expectedValue)
+  })
+
+  it('recommends standing pat on four deuces', () => {
+    const options = best('deuces-wild-full', [c(2, 'spades'), c(2, 'hearts'), c(2, 'diamonds'), c(2, 'clubs'), c(7, 'spades')])
+    expect(options[0]!.heldIndices).toEqual([0, 1, 2, 3, 4])
+    expect(options[0]!.expectedValue).toBe(200)
+  })
+
+  it('still discards the kicker when that is worth more (DDB quad aces + 9)', () => {
+    const options = best('ddb-9-6', [c(14, 'spades'), c(14, 'hearts'), c(14, 'diamonds'), c(14, 'clubs'), c(9, 'spades')])
+    expect(options[0]!.heldIndices).toEqual([0, 1, 2, 3])
+  })
+})
+
 describe('Double Double Bonus 9/6 — exhaustive-audit rule classes', () => {
   it('holds a 4-card inside straight with no high cards over a redraw', () => {
     expectOptimal('ddb-9-6', [c(2, 'spades'), c(4, 'spades'), c(7, 'spades'), c(5, 'hearts'), c(8, 'hearts')])

@@ -4,6 +4,18 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Math Assessment — Hint Wording and Strategy-Table Residue
+
+An independent verifier (own evaluator and pay tables, no shared code) reproduced the published return of all ten pay tables to four decimals over every one of the 2,598,960 deals and matched the in-game hint on 300 hands × 32 holds. The math needed no fix; these are the things around it that did.
+
+#### Fixed
+
+- **Tied holds recommended a pointless discard.** With quads plus a kicker (25.00 either way) or four deuces plus a fifth card (200.00 either way) the hint could say to throw the fifth card away. Exactly tied holds now list the one that keeps more cards first.
+- **A tie was called "a marginal edge".** Two holds worth exactly the same are now described as tied, and a pat hand whose draw is worth the same says "a draw cannot improve it" instead of "any draw risks losing it".
+- **The "why" sentence could miss the reason.** It listed the three most likely outcomes, so four to a royal read "19.1% chance of Jacks or Better, 12.8% Flush, 12.8% Straight" and never mentioned the royal. Outcomes are now ranked by what they add to the EV (probability × payout), and outcomes under 1% keep a second decimal.
+- **Double Bonus strategy table** (simulation and Perfect Pat's fallback only, never the hint): a pair of 2s–4s is no longer broken for a 3-card straight-flush draw (0.83 vs 0.78), and ace + one unsuited high card is held over the lone ace when the discards cost the ace both a flush card and a wheel card (0.4493 vs 0.4470). Loss against exact play over every deal: 0.0063 → 0.0037 pp.
+- **Rules text:** the simple strategy gives up 0.09% against perfect play on 9/6 Jacks or Better (99.4584% vs 99.5439%), not 0.08%.
+
 ### Whole-App Assessment — Gameplay, Rules Text, Tooling
 
 Fixes from a full read-through plus a headless play-through of the built app.

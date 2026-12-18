@@ -402,7 +402,7 @@ Video poker is a single-player game — there are no opponents and no table dyna
 
 **Gut-Feel Gary** — Makes common recreational mistakes: always holds a high card over a low pair, never breaks a paying hand for a draw, keeps kickers, avoids "risky" discards like throwing away a pair for four to a flush. His session return runs 96–97% versus the optimal 99.54%. The cost of his mistakes is tracked and displayed.
 
-**Almost-Alice** — Plays the "simple strategy" (a simplified version of optimal strategy that sacrifices about 0.08% in return for much easier memorization). Shows that you can get 99.46% without memorizing every edge case.
+**Almost-Alice** — Plays the "simple strategy" (a simplified version of optimal strategy that sacrifices about 0.09% in return for much easier memorization). Shows that you can get 99.46% without memorizing every edge case.
 
 **Superstitious Sam** — Believes in patterns. Holds cards based on "streaks" and "feelings." Changes strategy after a losing run. His results are statistically identical to random play minus the house edge — proving that the cards have no memory.
 

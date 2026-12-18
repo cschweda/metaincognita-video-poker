@@ -20,7 +20,8 @@ import { combinations } from './combinations'
  * tests/helpers/exactEv.ts). Where the published order and the exact numbers
  * disagreed (Deuces Wild ace-low draws, Double Bonus 3-flushes, the
  * two-pair-pays-1 games' inside straights, DDB kickers…) the exact numbers won.
- * Residual loss per pay table is now 0.001–0.006 percentage points of return,
+ * Residual loss per pay table is now 0.001–0.005 percentage points of return
+ * (Double Bonus 0.0063 → 0.0037 on 2026-12-18 with two penalty-card rules),
  * all of it penalty-card residue the ranked-list format cannot express.
  */
 
@@ -213,13 +214,15 @@ export function pickByRanks(cards: Card[], wanted: number[]): Card[] | null {
 interface JobOpts {
   /** DDB: with an ace + one other unsuited high card, hold the ace alone */
   aceAloneOverUnsuitedPair?: boolean
+  /** DB: ...but ace + high card when the discards cost the ace a flush card and a wheel card */
+  aceWithHighWhenAcePenalized?: boolean
   /** Two-pair-pays-1 games: hold a 4-card inside straight over a full redraw */
   holdInsideStraightOverRedraw?: boolean
   /** DB (5-coin straight): an inside straight with a high card beats the unsuited high-card holds */
   insideWithHighOverHighCards?: boolean
   /** DB: an inside straight with 3+ high cards beats suited Q-J */
   insideThreeHighOverSuitedQJ?: boolean
-  /** DB: a type-1 straight-flush draw with a high card beats a low pair */
+  /** DB: a type-1 straight-flush draw with a high card beats a low pair of 5s-10s */
   sfType1HighOverLowPair?: boolean
   /** DB: suited T-Q beats unsuited K-Q / K-J */
   suitedTQOverUnsuitedKx?: boolean
@@ -335,9 +338,11 @@ function jobStrategy(cards: Card[], opts: JobOpts = {}): number[] {
         return indicesOfSubset(cards, run4)
       }
     }
-    if (opts.sfType1HighOverLowPair) {
+    if (opts.sfType1HighOverLowPair && pairRank >= 5) {
       // Only the strongest type-1 draws (more high cards than gaps: 9-T-J,
-      // 9-J-Q...) beat the pair; 8-9-J or 8-J-Q do not
+      // 9-J-Q...) beat the pair; 8-9-J or 8-J-Q do not. A pair of 2s-4s is
+      // never broken for one: its 80-coin quads make it worth 0.83 against
+      // 0.78-0.79 for the draw.
       const sfEarly = find3ToSF(cards)
       if (sfEarly && sfEarly.sfType === 1
         && sfEarly.picks.filter(c => c.rank >= 11).length - sfEarly.gaps >= 1) {
@@ -438,8 +443,20 @@ function jobStrategy(cards: Card[], opts: JobOpts = {}): number[] {
   if (hasAce) {
     const other = cards.find(c => c.rank >= 11 && c.rank <= 13)
     if (other) {
-      if (opts.aceAloneOverUnsuitedPair) return indicesOf(cards, c => c.rank === 14).slice(0, 1)
       const ace = cards.find(c => c.rank === 14)!
+      if (opts.aceAloneOverUnsuitedPair) {
+        // Penalty cards (10/7 DB, exhaustive exact EV): the lone ace wins on
+        // its flush and wheel chances. When the discards hold a low card of
+        // the ace's suit and a wheel card (2-5), both are damaged and the
+        // second high card is worth more (0.4493 vs 0.4470) — unless a ten
+        // is also going, which takes straights from the two-card hold.
+        if (opts.aceWithHighWhenAcePenalized && !rc.has(10)
+          && cards.some(c => c.rank < 10 && c.suit === ace.suit)
+          && cards.some(c => c.rank <= 5)) {
+          return indicesOfSubset(cards, [ace, other])
+        }
+        return indicesOfSubset(cards, [ace])
+      }
       return indicesOfSubset(cards, [ace, other])
     }
   }
@@ -496,6 +513,7 @@ function bonusStrategy(cards: Card[], payTable: PayTableDef): number[] {
     straightDrawOverLowPairMinHighs: straightPay >= 5 ? 0 : undefined,
     flushDrawOverHighPair: flushPay >= 7,
     aceAloneOverUnsuitedPair: isDoubleBonus,
+    aceWithHighWhenAcePenalized: isDoubleBonus,
     threeFlushWithHigh: isDoubleBonus,
     qjtOverQJ: isDoubleBonus,
     type3SFOverHighCard: isDoubleBonus,

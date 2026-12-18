@@ -78,6 +78,9 @@ function fitsStraightWindow(ranks: number[]): boolean {
   return span(ranks) <= 4 || span(ranks.map(r => r === 14 ? 1 : r)) <= 4
 }
 
+/** EV-per-coin gap below which two holds are the same play in value (float noise only) */
+const EV_TIE_EPSILON = 1e-9
+
 /**
  * Sentence comparing the optimal hold's EV to the runner-up's.
  */
@@ -85,6 +88,9 @@ export function describeEvGap(optimalEv: number, nextBestEv: number): string {
   const evDiff = optimalEv - nextBestEv
   if (evDiff > 0.001) {
     return `Next best option is ${((evDiff / optimalEv) * 100).toFixed(1)}% worse in EV.`
+  }
+  if (evDiff < EV_TIE_EPSILON) {
+    return 'Tied with the next-best option — both plays are worth exactly the same.'
   }
   return 'Very close to the next-best option — a marginal edge.'
 }

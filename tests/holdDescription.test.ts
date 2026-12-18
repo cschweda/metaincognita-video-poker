@@ -137,7 +137,8 @@ describe('describeEvGap', () => {
     expect(describeEvGap(1.0005, 1.0)).toBe('Very close to the next-best option — a marginal edge.')
   })
 
-  it('calls a zero gap marginal', () => {
-    expect(describeEvGap(1.0, 1.0)).toBe('Very close to the next-best option — a marginal edge.')
+  it('calls a zero gap a tie, not an edge', () => {
+    expect(describeEvGap(1.0, 1.0)).toBe('Tied with the next-best option — both plays are worth exactly the same.')
+    expect(describeEvGap(0.5613, 0.5613)).toContain('Tied')
   })
 })

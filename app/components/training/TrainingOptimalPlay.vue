@@ -9,7 +9,7 @@ const description = computed(() =>
 )
 
 const reason = computed(() =>
-  optimalHoldReason(game.optimalPlay, game.allHoldOptions)
+  optimalHoldReason(game.optimalPlay, game.allHoldOptions, game.payTable, game.coinsBet)
 )
 </script>
 
