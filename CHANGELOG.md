@@ -4,6 +4,10 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Dependencies
+
+- Cleared all 25 dependency advisories (22 in `tar`, 2 in `minimatch`, 1 in `glob`) with pnpm overrides. All were in build and test tooling; the shipped site is unchanged.
+
 ### Whole-App Assessment — Light Mode, Teaching Text, Variance
 
 #### Fixed
