@@ -43,7 +43,7 @@ describe('default layout', () => {
   ])('shows the hub exit on %s', (_where, path) => {
     const a = mountAt(path).get('[data-test="hub-link"]')
     expect(a.element.tagName).toBe('A')
-    expect(a.attributes('href')).toBe('https://metaincognita.com')
+    expect(a.attributes('href')).toBe('https://metaincognita.com/#casino-table-games')
     expect(a.attributes('target')).toBeUndefined()
   })
 
