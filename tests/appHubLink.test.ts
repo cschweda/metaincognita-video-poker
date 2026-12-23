@@ -21,7 +21,7 @@ describe('AppHubLink', () => {
     // Absolute, so it resolves the same from videopoker.metaincognita.com and
     // from local dev.
     const a = hubLink().get('[data-test="hub-link"]')
-    expect(a.attributes('href')).toBe('https://metaincognita.com')
+    expect(a.attributes('href')).toBe('https://metaincognita.com/#casino-table-games')
   })
 
   it('is a real anchor, not a router link — it leaves the SPA', () => {
