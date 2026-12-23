@@ -155,6 +155,28 @@ describe('game store — async EV analysis', () => {
     expect(store.analysisPending).toBe(true)
   })
 
+  it('still counts a mistake whose analysis lands after a pay-table switch within the variant', async () => {
+    const store = useGameStore()
+    store.deal()
+    await vi.advanceTimersByTimeAsync(700)
+    store.toggleHold(0)
+    store.draw()
+    await vi.runAllTimersAsync()
+
+    // 9/6 -> 8/5 keeps the session, so the hand already played must stay graded
+    store.setPayTable('job-8-5')
+    pendingResolvers[0]!([option([1, 2], 2.0), option([0], 1.5)])
+    await flushMicrotasks()
+
+    expect(store.stats.handsPlayed).toBe(1)
+    expect(store.stats.totalMistakes).toBe(1)
+    expect(store.stats.totalEVLost).toBeCloseTo(0.625)
+    expect(store.handHistory[0]!.analyzed).toBe(true)
+    // ...without leaking onto the cleared table
+    expect(store.optimalPlay).toBeNull()
+    expect(store.lastMistakeCost).toBe(0)
+  })
+
   it('drops a stale analysis after the session resets', async () => {
     const store = useGameStore()
     store.deal()

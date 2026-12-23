@@ -65,6 +65,8 @@ describe('analysis page', () => {
     expect(text).toContain('100.54%') // average of the two runs
     expect(text).toContain('+1.00%') // deviation from 99.54
     expect(text).toContain('97.5% – 103.5%')
+    // 4.42 bets per hand over 2,000 hands: 100 × 4.42 / √2000
+    expect(text).toContain('typical swing ±9.9')
     expect(text).toContain('12,000 hands')
     const rows = wrapper.findAll('tbody')[0]!.findAll('tr')
     expect(rows).toHaveLength(2)
@@ -76,6 +78,18 @@ describe('analysis page', () => {
     expect(freq.map(r => r.find('td').text())).toEqual(['Nothing', 'Two Pair', 'Jacks or Better'])
     expect(freq[0]!.text()).toContain('55.00%')
     expect(text).toContain('About Convergence')
+  })
+
+  it('colors a result by the swing expected for its sample size', () => {
+    const store = useAnalysisStore()
+    store.unavailableReason = null
+    store.status = 'done'
+    // One run of 1,000 hands: ±14 points is one standard deviation
+    store.results = [[run(80, 4000)], [run(180, 9000)]]
+    const wrapper = mount(AnalysisPage, { global: { stubs } })
+    const average = (i: number) => wrapper.findAll('section')[i]!.findAll('.text-lg.font-mono')[1]!.classes()
+    expect(average(0)).toContain('text-green-400')
+    expect(average(1)).toContain('text-amber-400')
   })
 
   it('says when results are partial after a cancel or a crash', async () => {

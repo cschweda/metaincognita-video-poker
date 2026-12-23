@@ -37,12 +37,12 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'Jacks or Better — A pair of J, Q, K, or A (1)'
     ],
     strategyNotes: [
-      'Always hold a paying hand (pair of Jacks+) unless you have 4 to a Royal Flush or 4 to a Straight Flush.',
+      'Always hold a paying hand (pair of Jacks+) unless you have 4 to a Royal Flush. The one other exception: 4 to a Straight Flush beats a high pair, but never a made Straight or Flush.',
       'A low pair (2s through 10s) beats holding a single high card in most situations.',
       'Never break a Flush or Straight to chase a Royal unless you have 4 to the Royal.',
       'Hold two suited high cards over a single high card.',
       'With nothing, hold suited J-Q, J-K, or Q-K over other combinations.',
-      'The full optimal strategy has ~30 ranked entries — memorizing the top 15 covers 99% of hands.'
+      'The full optimal strategy has ~30 ranked entries, but you can start smaller: the 16-line simple strategy returns 99.46% of the 99.54% available.'
     ],
     strategyDifferences: [
       'This is the baseline — all other variants are compared against JoB strategy.',
@@ -137,7 +137,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'Jacks or Better (1)'
     ],
     strategyNotes: [
-      'Two Pair paying only 1:1 halves the most common winning hand. On 10/7 you still hold two pair — but Aces up is razor-thin (1.766 vs 1.764 for the Aces alone).',
+      'Two Pair paying only 1:1 halves a hand you finish with about one time in eight. On 10/7 you still hold two pair — but Aces up is razor-thin (1.766 vs 1.764 for the Aces alone).',
       'Aces are held extremely aggressively. A single Ace is often worth holding over other combinations.',
       'The positive EV (+0.17%) is theoretical — variance is brutal and most sessions end at a loss.',
       'This game rewards perfect play more than any other JoB variant.'
@@ -155,7 +155,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
 
   'Double Double Bonus': {
     variant: 'Double Double Bonus',
-    overview: 'Adds kicker bonuses on top of the four-of-a-kind bonuses. Four Aces with a 2, 3, or 4 kicker pays 400 coins — nearly as much as a Royal Flush. Extremely popular in Vegas because the big hits are spectacular. The kicker-aware strategy is more complex than any other non-wild variant.',
+    overview: 'Adds kicker bonuses on top of the four-of-a-kind bonuses. Four Aces with a 2, 3, or 4 kicker pays 400 coins per coin bet — half of a max-bet Royal Flush (2,000 vs 4,000). Extremely popular in Vegas because the big hits are spectacular. The kicker-aware strategy is more complex than any other non-wild variant.',
     minPayingHand: 'Pair of Jacks or Better',
     deckSize: 52,
     wildCards: 'None',
@@ -211,7 +211,7 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
     strategyNotes: [
       'Simpler strategy than Bonus Poker — no need to differentiate four-of-a-kind by rank.',
       'Two Pair paying 1:1 makes the game more volatile than standard JoB.',
-      'The uniform 80-coin four-of-a-kind payout means all pairs are equally worth chasing.',
+      'The uniform 80-coin four-of-a-kind payout means every low pair is worth the same. Jacks through Aces are still worth far more, because the pair itself pays (1.52 vs 0.81 EV).',
       'Good stepping stone between Jacks or Better and the more complex bonus variants.'
     ],
     strategyDifferences: [
@@ -246,19 +246,19 @@ export const VARIANT_RULES: Record<string, VariantRules> = {
       'NEVER discard a deuce. This is the most important rule.',
       'Strategy depends on how many deuces you are dealt (0, 1, 2, 3, or 4).',
       'With 0 deuces: play similar to JoB but more aggressively toward straights and flushes.',
-      'With 1 deuce: hold the deuce plus any paying combination; chase straights and flushes.',
+      'With 1 deuce: hold the deuce plus any paying combination; otherwise keep it with royal and straight-flush draws. A plain four-card flush or straight draw is never better than the bare deuce.',
       'With 2 deuces: hold a made wild royal, five of a kind or straight flush pat; with quads (pair + deuces) discard the kicker and draw at five of a kind. Next, keep two suited royal cards with the deuces (four to a wild royal: 4.62 vs 3.25 for the bare deuces), then two suited connectors 6-7 or higher (3.34 vs 3.25). Otherwise hold just the two deuces — even out of a pat flush or straight.',
       'With 3 deuces: hold all five for a wild royal, or for five of a kind in Tens through Aces. Otherwise hold JUST the three deuces — even breaking a pat five of a kind in 3s–9s (15.06 vs 15.00 exact EV).',
       'With 4 deuces: hold all five cards — Four Deuces pays 200 coins.',
-      'Pairs and Two Pair do NOT pay in Deuces Wild — don\'t hold them unless they\'re part of a better draw.'
+      'Pairs and Two Pair do NOT pay in Deuces Wild, but a pair is still often the best hold: with no deuce and no better draw, keep one pair and draw three. With two pair, keep only one of them (0.56 vs 0.51 EV).'
     ],
     strategyDifferences: [
       'vs ALL other variants: This is a completely different game. The strategy has almost nothing in common with JoB. Do not apply JoB strategy to Deuces Wild.',
-      'vs JoB: PAIRS DO NOT PAY. A pair of Kings is worthless. Two Pair is worthless. The minimum paying hand is Three of a Kind.',
+      'vs JoB: PAIRS DO NOT PAY. A pair of Kings pays nothing, and neither does Two Pair. Hold a pair to improve it, not for its own payout; Kings are worth no more than 3s. The minimum paying hand is Three of a Kind.',
       'vs JoB: The strategy is organized by DEUCE COUNT (0, 1, 2, 3, or 4 deuces), not by hand type. Each deuce count has its own ranked strategy list.',
       'vs JoB: NEVER DISCARD A DEUCE. This is rule #1. A deuce is always the most valuable card in your hand.',
       'With 0 deuces: Play more aggressively toward straights and flushes than in JoB, because pairs don\'t pay.',
-      'With 1 deuce: The deuce + any pair = Three of a Kind (paying hand). Chase flushes and straights aggressively.',
+      'With 1 deuce: The deuce + any pair = Three of a Kind (paying hand). Do not chase a plain flush or straight: the bare deuce is worth more than either four-card draw.',
       'With 2 deuces: Two deuces + any natural pair = Four of a Kind — but discard the fifth card and draw at Five of a Kind. Two suited royal cards (four to a wild royal) or suited connectors 6-7 and up stay with the deuces; otherwise just hold the two deuces.',
       'With 3 deuces: Hold just the three deuces unless the other two cards complete a wild royal or a five of a kind in Tens through Aces. A pat Five of a Kind in 3s–9s is worth breaking — three bare deuces average slightly more (15.06 vs 15.00).',
       'With 4 deuces: Hold all five cards. Four Deuces pays 200 coins — the second-highest hand.'

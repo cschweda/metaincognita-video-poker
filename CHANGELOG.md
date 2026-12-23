@@ -4,6 +4,17 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Whole-App Assessment — Light Mode, Teaching Text, Variance
+
+#### Fixed
+
+- **Modals were unreadable on a light-mode OS.** Nuxt UI followed the system color scheme, putting the app's light text on white panels. The app is now dark only.
+- **A mistake could go uncounted.** Switching pay tables within a variant before a drawn hand's analysis arrived dropped that hand's grade.
+- **Rules text:** Deuces Wild told players not to hold bare pairs (the best play on about a third of deals) and to chase plain straights and flushes with one deuce (never right). Jacks or Better said to break any paying hand for four to a straight flush (right only for a high pair) and that 15 entries cover 99% of hands. Deluxe called all pairs equal, and Double Double Bonus overstated its 400-coin quads.
+- **Convergence claims were several times too tight.** The analysis page and README now quote the real standard deviations, and results are colored against the swing expected for the hands played instead of fixed 1- and 3-point limits.
+- **The gap to Perfect Pat is not the cost of your mistakes.** It includes luck on the draw; the text now points to EV Lost.
+- **README:** corrected the "Not So Ugly" Deuces pay table (25/16/10/4/4), the claim that 9/6 Jacks or Better is beatable, royal frequencies and the odds of a winning week; it now opens with the og:image.
+
 ### Math Assessment — Hint Wording and Strategy-Table Residue
 
 An independent verifier (own evaluator and pay tables, no shared code) reproduced the published return of all ten pay tables to four decimals over every one of the 2,598,960 deals and matched the in-game hint on 300 hands × 32 holds. The math needed no fix; these are the things around it that did.

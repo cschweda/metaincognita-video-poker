@@ -403,7 +403,7 @@ export const useGameStore = defineStore('game', () => {
         } else {
           // analysisToken still identifies this hand's deal: nothing
           // increments it between deal and draw except a reset, which
-          // clears the pending map anyway
+          // cancels this timer
           pendingDrawReconciles.set(analysisToken, {
             playerHeldIndices,
             handNumber: stats.value.handsPlayed,
@@ -516,7 +516,6 @@ export const useGameStore = defineStore('game', () => {
     analysisToken++
     analysisPending.value = false
     analysisError.value = false
-    pendingDrawReconciles.clear()
 
     // A pending flip timer must never mutate the cleared table
     clearAnimationTimers()
@@ -541,6 +540,9 @@ export const useGameStore = defineStore('game', () => {
     credits.value = 100
     handHistory.value = []
     dealtDecks.value = []
+    // Only here, not in resetGame: a pay-table switch within a variant keeps
+    // the session, so hands already drawn must still be graded
+    pendingDrawReconciles.clear()
     personaResults.value = []
     sessionEnded.value = false
     sessionStartTime.value = Date.now()

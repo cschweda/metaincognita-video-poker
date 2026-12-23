@@ -121,7 +121,7 @@ const netResult = computed(() => {
       <StatRow
         label="EV Lost"
         :value="`$${game.stats.totalEVLost.toFixed(2)}`"
-        tooltip="The cumulative dollar cost of your mistakes. This is the money you left on the table by not playing optimally — the gap between your return and Perfect Pat's."
+        tooltip="The cumulative dollar cost of your mistakes. It counts what each mistake costs on average, so luck on the draw does not change it."
         :value-class="game.stats.totalEVLost > 0 ? 'bp-value--bad' : 'bp-value--good'"
       />
     </div>
