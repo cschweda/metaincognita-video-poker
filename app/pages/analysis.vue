@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SimulationResult } from '~/utils/simulationWorker'
+import { returnStdError } from '~/utils/variance'
 
 defineOptions({ name: 'Analysis' })
 useHead({ title: 'Statistical Analysis — Video Poker Trainer' })
@@ -19,9 +20,16 @@ function returnRange(runs: SimulationResult[]): [number, number] {
   ]
 }
 
-function deviation(runs: SimulationResult[]): number {
-  if (!runs.length || !runs[0]) return 0
-  return Math.abs(avgReturn(runs) - runs[0].theoreticalReturn)
+/** One standard deviation of the average return over these runs, in points */
+function typicalSwing(runs: SimulationResult[]): number {
+  if (!runs[0]) return 0
+  return returnStdError(runs[0].payTableId, runs.reduce((sum, r) => sum + r.handsPlayed, 0))
+}
+
+/** Within two standard deviations: as close as this many hands can be expected to land */
+function isTypical(runs: SimulationResult[]): boolean {
+  if (!runs[0]) return true
+  return Math.abs(avgReturn(runs) - runs[0].theoreticalReturn) <= 2 * typicalSwing(runs)
 }
 
 function avgDuration(runs: SimulationResult[]): number {
@@ -287,11 +295,7 @@ function downloadResults() {
                 </div>
                 <div
                   class="text-lg font-bold font-mono mt-1"
-                  :class="{
-                    'text-green-400': deviation(variantRuns) < 1,
-                    'text-amber-400': deviation(variantRuns) >= 1 && deviation(variantRuns) < 3,
-                    'text-red-400': deviation(variantRuns) >= 3
-                  }"
+                  :class="isTypical(variantRuns) ? 'text-green-400' : 'text-amber-400'"
                 >
                   {{ avgReturn(variantRuns).toFixed(2) }}%
                 </div>
@@ -302,13 +306,12 @@ function downloadResults() {
                 </div>
                 <div
                   class="text-lg font-bold font-mono mt-1"
-                  :class="{
-                    'text-green-400': deviation(variantRuns) < 1,
-                    'text-amber-400': deviation(variantRuns) >= 1 && deviation(variantRuns) < 3,
-                    'text-red-400': deviation(variantRuns) >= 3
-                  }"
+                  :class="isTypical(variantRuns) ? 'text-green-400' : 'text-amber-400'"
                 >
                   {{ (avgReturn(variantRuns) - variantRuns[0]!.theoreticalReturn) >= 0 ? '+' : '' }}{{ (avgReturn(variantRuns) - variantRuns[0]!.theoreticalReturn).toFixed(2) }}%
+                </div>
+                <div class="text-[0.65rem] text-gray-400 mt-0.5">
+                  typical swing ±{{ typicalSwing(variantRuns).toFixed(1) }}
                 </div>
               </div>
               <div class="bg-gray-800/60 rounded-lg p-3">
@@ -368,17 +371,13 @@ function downloadResults() {
                     </td>
                     <td
                       class="text-right px-2 font-mono"
-                      :class="{
-                        'text-green-400': Math.abs(run.actualReturn - run.theoreticalReturn) < 1,
-                        'text-amber-400': Math.abs(run.actualReturn - run.theoreticalReturn) >= 1 && Math.abs(run.actualReturn - run.theoreticalReturn) < 3,
-                        'text-red-400': Math.abs(run.actualReturn - run.theoreticalReturn) >= 3
-                      }"
+                      :class="isTypical([run]) ? 'text-green-400' : 'text-amber-400'"
                     >
                       {{ run.actualReturn.toFixed(2) }}%
                     </td>
                     <td
                       class="text-right px-2 font-mono"
-                      :class="run.actualReturn >= run.theoreticalReturn ? 'text-green-400' : 'text-amber-400'"
+                      :class="isTypical([run]) ? 'text-green-400' : 'text-amber-400'"
                     >
                       {{ (run.actualReturn - run.theoreticalReturn) >= 0 ? '+' : '' }}{{ (run.actualReturn - run.theoreticalReturn).toFixed(2) }}%
                     </td>
@@ -450,12 +449,15 @@ function downloadResults() {
           <p class="font-semibold text-white mb-2">
             About Convergence
           </p>
-          <p>At <strong class="text-amber-400">1,000 hands</strong> variance is extreme — returns can range from 85% to 115%. This is normal.</p>
+          <p>At <strong class="text-amber-400">1,000 hands</strong> variance is extreme: one standard deviation is 14 to 20 points, and a single royal flush adds 80.</p>
           <p class="mt-1">
-            At <strong class="text-amber-400">10,000 hands</strong> returns typically converge within 1-2% of the theoretical value.
+            At <strong class="text-amber-400">10,000 hands</strong> one standard deviation is still 4 to 6.5 points, depending on the game.
           </p>
           <p class="mt-1">
-            At <strong class="text-amber-400">100,000+ hands</strong> convergence is tight — within 0.1-0.3% of theoretical.
+            At <strong class="text-amber-400">100,000 hands</strong> it is 1.4 to 2 points. Getting it down to 0.2 takes about 5 to 10 million hands.
+          </p>
+          <p class="mt-1">
+            Green means the result is within two standard deviations of theory for the hands played. Amber means it is further out, usually because a run hit a royal flush or another rare hand.
           </p>
           <p class="mt-2 text-gray-400">
             This demonstrates why even +EV games like Deuces Wild (100.76%) are hard to profit from in short sessions. The variance zone is real.
@@ -483,16 +485,16 @@ function downloadResults() {
           </p>
           <ul class="list-disc pl-5 space-y-1">
             <li><strong class="text-gray-300">Simulation RNG</strong> — These batch runs shuffle with a fast seeded xorshift32 generator (seeded from crypto.getRandomValues), not the cryptographic RNG used at the machine. It is uniform enough for Monte-Carlo work and far cheaper over hundreds of thousands of shuffles.</li>
-            <li><strong class="text-gray-300">Strategy lookup vs brute-force EV</strong> — Simulation uses ranked hand-pattern strategy tables (the approach real players memorize) instead of the exhaustive per-hand EV search. Every one of the 2,598,960 possible deals of every pay table has been graded against exact EV: the tables give up <strong class="text-green-400">0.001 percentage points</strong> of return on 9/6 Jacks or Better, 0.002 on Bonus Deluxe, 0.002 on Double Double Bonus, 0.005 on Deuces Wild and 0.006 on 10/7 Double Bonus. What remains is <strong class="text-amber-400">penalty-card residue</strong> a ranked list cannot express, and the test suite holds every table to it.</li>
+            <li><strong class="text-gray-300">Strategy lookup vs brute-force EV</strong> — Simulation uses ranked hand-pattern strategy tables (the approach real players memorize) instead of the exhaustive per-hand EV search. Every one of the 2,598,960 possible deals of every pay table has been graded against exact EV: the tables give up <strong class="text-green-400">0.001 percentage points</strong> of return on 9/6 Jacks or Better, 0.002 on Bonus Deluxe and Double Double Bonus, 0.004 on 10/7 Double Bonus, and 0.005 on Bonus Poker and Deuces Wild. What remains is <strong class="text-amber-400">penalty-card residue</strong> a ranked list cannot express, and the test suite holds every table to it.</li>
             <li><strong class="text-gray-300">Deuces Wild</strong> — Deuce-count-organized strategy (0-4 deuces) with pat-hand guards, verified against exact EV — including the counterintuitive plays, e.g. three bare deuces outrank a pat five of a kind in 3s–9s by 0.06 EV (Tens through Aces stay pat: 15.00 vs 14.96).</li>
             <li><strong class="text-gray-300">DDB kickers</strong> — The kicker categories pay when the kicker arrives <em>with</em> the quads. Exact EV shows a bare kicker is never held: three Aces alone (12.49) beat three Aces + kicker (11.83), and quad Aces with a 5-K kicker discard it to draw at the 400-coin hand.</li>
-            <li><strong class="text-gray-300">Variance at low sample sizes</strong> — At 1,000 hands, actual return can deviate 5-15% from theoretical. This is mathematically correct behavior (law of large numbers), not a bug. Even at 500,000 hands, royal-flush frequency alone moves the return by ±0.6%. Run 10,000+ hands for reasonable convergence.</li>
+            <li><strong class="text-gray-300">Variance at low sample sizes</strong> — At 1,000 hands, one standard deviation is 14 to 20 points of return. This is ordinary chance, not a bug. Even at 500,000 hands it is 0.6 to 0.9 points, so a batch run shows what variance looks like; it cannot confirm a published return.</li>
           </ul>
 
           <p class="font-semibold text-gray-300 mt-3 mb-1">
             Bottom line
           </p>
-          <p>Strategy-table play measures within <strong class="text-green-400">0.006 percentage points of optimal</strong> on every variant, over every possible deal. Simulated returns converge toward those values, but sample noise dominates below ~100,000 hands. The in-game training panel's per-hand EV analysis is always mathematically exact regardless of variant.</p>
+          <p>Strategy-table play measures within <strong class="text-green-400">0.005 percentage points of optimal</strong> on every variant, over every possible deal. Simulated returns converge toward those values, but sample noise dominates at every run size offered here. The in-game training panel's per-hand EV analysis is always mathematically exact regardless of variant.</p>
         </div>
       </template>
 

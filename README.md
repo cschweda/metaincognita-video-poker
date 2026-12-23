@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/hero.png" alt="Video Poker Trainer" width="100%">
+  <img src="public/og-image.png" alt="Video Poker Trainer" width="100%">
 </p>
 
 # Video Poker Trainer
@@ -77,11 +77,11 @@ The naming convention comes from the two numbers that most affect the return per
 | **Bonus Poker** | **8/5** (FH=8, Fl=5) | 99.17% | 7/5 | 98.01% | 1.16% |
 | **Double Bonus** | **10/7** (FH=10, Fl=7) | 100.17% | 9/7 | 99.11% | 1.06% |
 | **Double Double Bonus** | **9/6** (FH=9, Fl=6) | 98.98% | 8/5 | 96.79% | 2.19% |
-| **Deuces Wild** | **25/15/9/5/3** (WR/5K/SF/4K/FH) | 100.76% | "Not So Ugly" 25/15/9/4/3 | 99.73% | 1.03% |
+| **Deuces Wild** | **25/15/9/5/3** (WR/5K/SF/4K/FH) | 100.76% | "Not So Ugly" 25/16/10/4/4 | 99.73% | 1.03% |
 
 The numbers are small — 1–2% — but the dollar impact is enormous at professional play speeds. A 9/6 Jacks or Better machine and an 8/5 machine sit side by side on the casino floor. Same cabinet. Same screen layout. Same buttons. The *only* difference is that in one row of the pay table, the number 9 has been replaced with 8, and in another row, 6 with 5. That change costs the player $22.40/hour at $1,000/hour throughput. Over a year of full-time play (4 hours/day, 5 days/week), that's **$23,296 in lost value** — from two numbers on a screen.
 
-Deuces Wild uses a different naming convention because the Full House and Flush aren't the primary variables. Instead, pros identified Deuces Wild pay tables by five key payouts: Wild Royal (25), Five of a Kind (15), Straight Flush (9), Four of a Kind (5), Full House (3). Any reduction in any of these five numbers creates a short-pay variant. The full-pay version — sometimes called "Ugly Deuces" for its low Four of a Kind payout — is the only common VP game that returns over 100.5%.
+Deuces Wild uses a different naming convention because the Full House and Flush aren't the primary variables. Instead, pros identified Deuces Wild pay tables by five key payouts: Wild Royal (25), Five of a Kind (15), Straight Flush (9), Four of a Kind (5), Full House (3). Any reduction in any of these five numbers creates a short-pay variant. The best-known short-pay version, "Not So Ugly Deuces", cuts Four of a Kind from 5 to 4 and gives part of it back elsewhere (25/16/10/4/4, plus 3 for a Flush). The full-pay version is the only common VP game that returns over 100.5%.
 
 The ability to instantly identify a full-pay machine by scanning the pay table was the foundational real-world skill of professional video poker. It's what separated pros from tourists, and it's what this simulator's pay-table selector teaches: every Jacks or Better short-pay variant sits one click from the full-pay 9/6 table, with its true return on the label.
 
@@ -89,7 +89,7 @@ The ability to instantly identify a full-pay machine by scanning the pay table w
 
 Professional VP players kept detailed records that would be familiar to any serious quantitative trader:
 
-- **Bankroll requirements** — A $1.25/hand Deuces Wild player needed a minimum bankroll of **$6,000–8,000** to keep their risk of ruin below 5%, or **$10,000–15,000** for a more conservative 1% risk of ruin. (At $5/hand, multiply by 4.) The key driver: Royal Flushes and Four Deuces account for a disproportionate share of total return but hit infrequently — a Natural Royal once every ~40,000–45,000 hands (~50 hours), Four Deuces roughly once every 4,900 hands (~6 hours). Between these big hands, you're grinding at a net loss. Without adequate bankroll, a normal (and statistically expected) dry spell could wipe you out before the law of large numbers had time to work. Pros calculated their specific "risk of ruin" — the mathematical probability of going broke given their bankroll, game edge, and variance — and wouldn't play unless it was below their threshold.
+- **Bankroll requirements** — A $1.25/hand Deuces Wild player needed a minimum bankroll of **$6,000–8,000** to keep their risk of ruin below 5%, or **$10,000–15,000** for a more conservative 1% risk of ruin. (At $5/hand, multiply by 4.) The key driver: Royal Flushes and Four Deuces account for a disproportionate share of total return but hit infrequently — a Natural Royal once every ~45,000 hands (~50 hours), Four Deuces roughly once every 4,900 hands (~6 hours). Between these big hands, you're grinding at a net loss. Without adequate bankroll, a normal (and statistically expected) dry spell could wipe you out before the law of large numbers had time to work. Pros calculated their specific "risk of ruin" — the mathematical probability of going broke given their bankroll, game edge, and variance — and wouldn't play unless it was below their threshold.
 - **Pay table scouting** — This was a critical real-world skill. Pros walked casino floors scanning the pay tables on every video poker machine. A 9/6 Jacks or Better machine sitting next to an 8/5 machine looks physically identical — same cabinet, same screen, same buttons. The only difference is two numbers in two rows of the pay table. That difference: 99.54% return vs 97.30%. At 800 hands/hour and $1.25/hand, playing the wrong machine costs **$22.40/hour**. Over a year of regular play, that's the difference between a living and a slow bleed. The pay-table sub-tabs in this simulator teach exactly this skill — the same game at 9/6, 8/6, 8/5, 7/5 and 6/5, with the real cost of each downgrade on the label.
 - **Comp rate per property** — Pros maintained spreadsheets tracking their comp rate at every casino they played. Station Casinos might offer 0.5% cashback + generous food comps; Wynn might offer 0.25% cashback but comp premium hotel rooms; downtown properties might run aggressive 3x point promotions to compete with the Strip. Selecting the right casino on the right day was as important as selecting the right machine.
 - **Theoretical loss ("theo")** — Casinos tracked each player's "theo" — what the house expected to win from them based on average play. This number determined comp levels. Since casinos assumed every player had negative expectation, a pro playing a +EV game generated positive theo while actually having an edge. This was the information asymmetry that made the whole enterprise work.
@@ -104,9 +104,9 @@ Professional VP players kept detailed records that would be familiar to any seri
 
 Even with perfect play and a positive mathematical edge, most video poker sessions end at a loss. This is not a contradiction — it's the central psychological challenge of professional VP.
 
-The positive EV in Deuces Wild depends heavily on hitting rare, high-value hands. Four Deuces (200 coins) hits roughly once every 4,900 hands. A Natural Royal Flush (4,000 coins at max bet) hits once every ~40,000–45,000 hands. These hands account for a disproportionate share of the total return. In their absence, the game's return on the remaining hands is significantly below 100%.
+The positive EV in Deuces Wild depends heavily on hitting rare, high-value hands. Four Deuces (200 coins) hits roughly once every 4,900 hands. A Natural Royal Flush (4,000 coins at max bet) hits once every ~45,000 hands. These hands account for a disproportionate share of the total return. In their absence, the game's return on the remaining hands is significantly below 100%.
 
-A typical 4-hour session on full-pay Deuces Wild (about 3,200 hands at 800/hour) has roughly a **55–60% chance of ending at a loss**, even with perfect play. The median session result is slightly negative — you need to hit a Four Deuces or better to push a session positive, and that's a ~48% chance in 3,200 hands. Over a week of daily play, the probability of a net-positive week is around 60–65%. It's only over hundreds of hours — thousands of sessions — that the law of large numbers pulls the actual return toward the theoretical value. The batch simulation on this simulator's analysis page demonstrates this: at 500–1,000 hands per run, returns swing from roughly 85% to 115%; at 10,000 hands they are typically within a percent or two; only at 100,000 hands and beyond does the return lock in.
+A typical 4-hour session on full-pay Deuces Wild (about 3,200 hands at 800/hour) has roughly a **55–60% chance of ending at a loss**, even with perfect play. The median session result is slightly negative — you need to hit a Four Deuces or better to push a session positive, and that's a ~48% chance in 3,200 hands. Over a week of daily play, the probability of a net-positive week is only a little better than even (52–54%). It's only over hundreds of hours — thousands of sessions — that the law of large numbers pulls the actual return toward the theoretical value. The batch simulation on this simulator's analysis page demonstrates this: at 500–1,000 hands per run, one standard deviation is 14–29 points of return depending on the game; at 10,000 hands it is still 4–6.5 points, and at 100,000 hands 1.4–2 points. It takes millions of hands for the return to lock in.
 
 Living with this variance required a specific temperament. Pros talked about "emotional bankroll" alongside financial bankroll. The math says you'll win in the long run, but the long run can be very, very long, and the short run can be brutal. Many aspiring pros washed out not because they couldn't learn the strategy, but because they couldn't tolerate weeks of losing while knowing they were playing perfectly.
 
@@ -194,9 +194,9 @@ If you wanted to mount a serious search for hidden full-pay machines in the phys
 
 Past the pull-tab booth, in the corner by the emergency exit, there's a dusty IGT Game King. It's been there since 2009. The post commander's wife plays it sometimes when the raffle crowd thins out. The route operator last visited in 2019 to replace the bill acceptor. The pay table hasn't been checked since installation.
 
-It's 9/6 Jacks or Better. 99.54% return. The only mathematically beatable game in the building.
+It's 9/6 Jacks or Better. 99.54% return. A 0.46% house edge: by far the best bet in the building.
 
-Everyone in the room is excited about the Queen of Hearts — which the Illinois Gaming Board doesn't even regulate (that's the county) — and ignoring the one game that actually favors the player. Two different games, two different oversight regimes, same Wednesday night, same building. The raffle takes your money with a smile. The Game King in the corner would give it back, one hand at a time, if anyone in the room knew what they were looking at.
+Everyone in the room is excited about the Queen of Hearts — which the Illinois Gaming Board doesn't even regulate (that's the county) — and ignoring the one game that gives almost all of it back. Two different games, two different oversight regimes, same Wednesday night, same building. The raffle takes your money with a smile. The Game King in the corner would give back 99.54% of it, one hand at a time, if anyone in the room knew what they were looking at.
 
 The Queen of Hearts raffle has been a cultural phenomenon in Illinois small towns since the 2010s. Some pots have hit six figures. Towns have had actual traffic problems on drawing nights. People drive an hour for the weekly draw. Meanwhile, the VGTs in the same building sit quietly, configured once by a route operator who manages 200 locations and hasn't thought about VFW Post 1776 since the Obama administration. That Game King in the corner might be the most valuable machine in the county, and nobody in the room — not the post commander, not the bartender, not the route operator, not the Gaming Board — has any reason to check.
 
@@ -260,7 +260,7 @@ End a session and your dealt hands are replayed through four player archetypes:
 | **Gut-Feel Gary** | Common recreational mistakes: kickers, never breaking a paying hand, high cards over low pairs | 92.6% |
 | **Superstitious Sam** | Pattern-chasing — effectively random holds | 35% |
 
-Returns are exact expectations over every one of the 2,598,960 possible deals. Alice, Gary and Sam play Jacks-or-Better strategy on every variant (keeping deuces and dealt paying hands on Deuces Wild, as any tourist would), so on other games they do worse. The gap between you and Pat is the dollar value of your mistakes. The gap between Pat and Gary is the dollar value of learning strategy.
+Returns are exact expectations over every one of the 2,598,960 possible deals. Alice, Gary and Sam play Jacks-or-Better strategy on every variant (keeping deuces and dealt paying hands on Deuces Wild, as any tourist would), so on other games they do worse. The comparison shows actual results, so luck on the draw moves it; EV Lost is the figure that prices your mistakes. The gap between Pat and Gary is the dollar value of learning strategy.
 
 ---
 
@@ -304,11 +304,11 @@ Massive four-of-a-kind bonuses: Four Aces pays 160 coins. The tradeoff: Two Pair
 - **Theoretical return:** 100.17% **(player edge: +0.17%)**
 - **Key difference:** Two Pair paying 1:1 changes everything. On 10/7 two pair is still always held, but Aces up is razor-thin (1.766 vs 1.764 for the Aces alone). Aces held extremely aggressively. Most sessions end at a loss despite the positive theoretical edge — variance is brutal.
 - **Real-world note:** These machines are specifically tracked by advantage players. Casinos have largely removed full-pay 10/7 from their floors. In Nevada, games above 100% return are legal; in Illinois, the Gaming Board caps return at 100%.
-- **Why it's hard to profit:** The +0.17% edge at $1.25/hand = $1.70/hour from the math alone. You need Royal Flushes (accounting for ~2% of return) to stay positive, and those hit once every ~40,000 hands.
+- **Why it's hard to profit:** The +0.17% edge at $1.25/hand = $1.70/hour from the math alone. You need Royal Flushes (accounting for ~2% of return) to stay positive, and those hit once every ~48,000 hands.
 
 ### Double Double Bonus (9/6)
 
-The most complex non-wild variant. Adds kicker bonuses: Four Aces with a 2, 3, or 4 kicker pays **400 coins** — nearly as much as a Royal Flush. Extremely popular in Vegas because the big hits are spectacular.
+The most complex non-wild variant. Adds kicker bonuses: Four Aces with a 2, 3, or 4 kicker pays **400 coins per coin bet** — half of a max-bet Royal Flush. Extremely popular in Vegas because the big hits are spectacular.
 
 - **Theoretical return:** 98.98%
 - **House edge:** 1.02%
@@ -351,7 +351,7 @@ The `/analysis` page runs batch simulations across all variants with optimal pla
 | Pay table payouts | From Wizard of Odds published values |
 | Theoretical returns | From Wizard of Odds published values |
 
-The only approximation in simulation is the penalty-card residue a ranked strategy list cannot express. Measured exhaustively, it touches 0.2% of 9/6 Jacks or Better deals at an average 0.006 EV/coin — 0.001 percentage points of return; the largest residue on any table is 0.005 points (8/5 Bonus Poker).
+The only approximation in simulation is the penalty-card residue a ranked strategy list cannot express. Measured exhaustively, it touches 0.2% of 9/6 Jacks or Better deals at an average 0.005 EV/coin — 0.001 percentage points of return; the largest residue on any table is 0.005 points (8/5 Bonus Poker).
 
 ## Reference Sources
 

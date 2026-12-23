@@ -97,8 +97,8 @@ const rows = computed<ComparisonRow[]>(() => [
       v-if="showNote"
       class="text-xs text-gray-400 leading-relaxed mt-3"
     >
-      The gap between you and Perfect Pat is the dollar value of your mistakes.
-      The gap between Pat and Gary is the dollar value of learning strategy.
+      These are actual results, so luck on the draw moves them: over one session a weaker
+      player can finish ahead of Perfect Pat. EV Lost is the cost of your mistakes.
     </p>
   </div>
 </template>

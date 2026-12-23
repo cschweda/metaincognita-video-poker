@@ -60,6 +60,38 @@ describe('numbers quoted in the rules text are the calculator\'s', () => {
     expect(hand('Ah Kh Qh Jh 5h')).toBe(7)
   }, 60_000)
 
+  it('Jacks or Better: four to a straight flush beats a high pair but never a pat flush or straight', () => {
+    const pair = ev('job-9-6', 'Jh Jd Th 9h 8h')
+    expect(pair('Jh Th 9h 8h')).toBeGreaterThan(pair('Jh Jd'))
+    const flush = ev('job-9-6', 'Jh Th 9h 8h 2h')
+    expect(flush('Jh Th 9h 8h 2h')).toBeGreaterThan(flush('Jh Th 9h 8h'))
+    const straight = ev('job-9-6', 'Jh Th 9h 8h 7d')
+    expect(straight('Jh Th 9h 8h 7d')).toBeGreaterThan(straight('Jh Th 9h 8h'))
+  }, 60_000)
+
+  it('Bonus Poker Deluxe: a high pair is worth far more than a low one', () => {
+    expect(VARIANT_RULES['Bonus Poker Deluxe']!.strategyNotes.join(' ')).toContain('1.52 vs 0.81')
+    expect(ev('bonus-deluxe-8-6', 'Ks Kh 7d 5c 3s')('Ks Kh')).toBeCloseTo(1.52, 2)
+    expect(ev('bonus-deluxe-8-6', '9s 9h 7d 5c 3s')('9s 9h')).toBeCloseTo(0.81, 2)
+  }, 60_000)
+
+  it('Deuces Wild, no deuce: hold one bare pair, and only one of two pair', () => {
+    const text = VARIANT_RULES['Deuces Wild']!.strategyNotes.join(' ')
+    expect(text).toContain('0.56 vs 0.51')
+    const pair = ev('deuces-wild-full', '9s 9h Kd 5c 3s')
+    expect(pair('9s 9h')).toBeGreaterThan(pair(''))
+    const twoPair = ev('deuces-wild-full', '9s 9h 5d 5c Ks')
+    expect(twoPair('9s 9h')).toBeCloseTo(0.56, 2)
+    expect(twoPair('9s 9h 5d 5c')).toBeCloseTo(0.51, 2)
+  }, 60_000)
+
+  it('Deuces Wild, one deuce: the bare deuce beats a plain flush or straight draw', () => {
+    const flush = ev('deuces-wild-full', '2s Kh 9h 5h 7c')
+    expect(flush('2s')).toBeGreaterThan(flush('2s Kh 9h 5h'))
+    const straight = ev('deuces-wild-full', '2s 6h 7d 8c Ks')
+    expect(straight('2s')).toBeGreaterThan(straight('2s 6h 7d 8c'))
+  }, 60_000)
+
   it('6/5 Jacks or Better is not called worse than American roulette', () => {
     const note = VARIANT_RULES['Jacks or Better']!.payTableVariants!.find(v => v.returnPct === 95)!
     expect(note.description).not.toMatch(/worse than roulette/)
