@@ -1,10 +1,18 @@
 // @vitest-environment happy-dom
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DefaultLayout from '../app/layouts/default.vue'
 import AppHubLink from '../app/components/AppHubLink.vue'
+import SoundSwitches from '../app/components/SoundSwitches.vue'
+import { isSoundOn, setOnFloor, setSoundOn } from '../app/utils/casinoAudio'
+import { installNuxtGlobals } from './helpers/nuxtGlobals'
+
+vi.mock('../app/utils/casinoAudio', async (original) => {
+  const kit = await original<typeof import('../app/utils/casinoAudio')>()
+  return { ...kit, setOnFloor: vi.fn(kit.setOnFloor) }
+})
 
 // Not `import.meta.url` — under the happy-dom environment that is an http URL,
 // not a file one. Vitest runs from the project root.
@@ -14,17 +22,17 @@ const appDir = resolve(process.cwd(), 'app')
 // a player gets. Nuxt auto-imports it in the app; plain Vitest needs it named.
 const mountOptions = {
   global: {
-    components: { AppHubLink },
+    components: { AppHubLink, SoundSwitches },
     stubs: { UIcon: true }
   }
 }
 
 // `useRoute` is a Nuxt auto-import, so it is a free identifier in the SFC; a
-// global read resolves it. The layout does not consult the route today, and
-// stubbing it is what makes this a real guard: if someone ever gates the hub
-// exit behind `v-if="useRoute().path !== '/'"`, these cases go red instead of
-// throwing on an undefined global.
+// global read resolves it. The layout asks the route only where the crowd is
+// heard; if someone ever gates the hub exit behind
+// `v-if="useRoute().path !== '/'"`, these cases go red.
 function mountAt(path: string) {
+  installNuxtGlobals()
   vi.stubGlobal('useRoute', () => ({ path }))
   return mount(DefaultLayout, mountOptions)
 }
@@ -68,5 +76,36 @@ describe('default layout', () => {
       const meta = readFileSync(`${appDir}/pages/${page}`, 'utf8').match(/definePageMeta\(([\s\S]*?)\)/)
       expect(meta?.[1] ?? '', `${page} must not override the default layout`).not.toMatch(/\blayout\b/)
     }
+  })
+})
+
+describe('sound switches in the status bar', () => {
+  beforeEach(() => {
+    setSoundOn('game', true)
+    setSoundOn('floor', true)
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('start on, and each turns off alone', async () => {
+    const wrapper = mountAt('/')
+    const game = wrapper.get('nav [data-test="sound-game"]')
+    const crowd = wrapper.get('nav [data-test="sound-floor"]')
+    const states = () => [game, crowd].map(b => b.attributes('aria-checked'))
+    expect([game, crowd].map(b => b.attributes('role'))).toEqual(['switch', 'switch'])
+    expect(states()).toEqual(['true', 'true'])
+    await crowd.trigger('click')
+    expect(states()).toEqual(['true', 'false'])
+    expect([isSoundOn('game'), isSoundOn('floor')]).toEqual([true, false])
+    await game.trigger('click')
+    expect(states()).toEqual(['false', 'false'])
+    wrapper.unmount()
+  })
+
+  it.each([['/', true], ['/game', true], ['/analysis', false], ['/history', false]])('the crowd around you on %s: %s', (path, here) => {
+    const wrapper = mountAt(path)
+    expect(vi.mocked(setOnFloor).mock.lastCall).toEqual([here])
+    wrapper.unmount()
   })
 })

@@ -1,3 +1,9 @@
+<script setup lang="ts">
+import { useMachineSounds } from '~/composables/useMachineSounds'
+
+useMachineSounds()
+</script>
+
 <template>
   <div class="machine">
     <PayTableDisplay />
