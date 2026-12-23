@@ -1,3 +1,20 @@
+<script setup lang="ts">
+import { initCasinoAudio, setOnFloor } from '~/utils/casinoAudio'
+
+const route = useRoute()
+// The casino is around you on the setup page and at the machine, not on the reading pages.
+watch(() => route.path, path => setOnFloor(/^\/(game\/?)?$/.test(path)), { immediate: true })
+
+let stopAudio = (): void => {}
+onMounted(() => {
+  stopAudio = initCasinoAudio()
+})
+onUnmounted(() => {
+  stopAudio()
+  setOnFloor(false)
+})
+</script>
+
 <template>
   <div class="h-screen flex flex-col bg-gray-950 text-white">
     <!-- Slim top status bar — the suite chrome this app was missing. The hub
@@ -15,8 +32,9 @@
         aria-hidden="true"
       />
       <span class="text-xs text-gray-400">
-        <span class="text-primary-400">Video Poker</span> Trainer
+        <span class="text-primary-400">Video Poker</span><span class="sr-only sm:not-sr-only"> Trainer</span>
       </span>
+      <SoundSwitches class="ml-auto" />
     </nav>
 
     <main class="flex-1 min-h-0 overflow-y-auto">
