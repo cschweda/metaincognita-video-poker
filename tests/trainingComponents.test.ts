@@ -196,7 +196,7 @@ describe('PersonaComparison', () => {
     expect(rows[1]!.text()).toContain('Brute-force optimal')
     expect(rows[1]!.text()).toContain('+$1.25')
     expect(wrapper.text()).toContain('Your 10 dealt hands replayed')
-    expect(wrapper.text()).toContain('The gap between you and Perfect Pat')
+    expect(wrapper.text()).toContain('EV Lost is the cost of your mistakes')
   })
 
   it('omits intro and note by default', () => {

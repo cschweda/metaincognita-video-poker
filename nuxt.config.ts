@@ -17,6 +17,9 @@ export default defineNuxtConfig({
   // client-side, so link-preview crawlers never saw it.
   app: {
     head: {
+      // The design is dark only. With Nuxt UI's color mode on, a light-mode OS
+      // turned every modal white under the app's light text.
+      htmlAttrs: { class: 'dark', style: 'color-scheme: dark' },
       title: 'Video Poker Trainer',
       meta: [
         { name: 'description', content: 'A video poker training simulator that teaches optimal play, pay table literacy, and bankroll management.' },
@@ -38,6 +41,10 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+
+  ui: {
+    colorMode: false
+  },
 
   routeRules: {
     '/': { prerender: true }
