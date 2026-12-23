@@ -4,6 +4,11 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Sound
+
+- **The machine and the casino around it can be heard.** Coins for the bet, payouts and inserted credits; a card for each one turned up on the deal and the draw; a click for each hold; and a result by what the hand did for you: a big win for four of a kind or better, a win, an even hand when you only get your bet back, or a loss. The crowd plays on the setup page and at the machine, not on Analysis and History.
+- **Two switches in the top bar,** Game sound and Casino crowd. Both start on and are remembered. Browsers keep a page silent until the first click or key press.
+
 ### Dependencies
 
 - Cleared all 25 dependency advisories (22 in `tar`, 2 in `minimatch`, 1 in `glob`) with pnpm overrides. All were in build and test tooling; the shipped site is unchanged.
