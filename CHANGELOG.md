@@ -6,6 +6,7 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ### Sound
 
+- Game sounds are a little louder than the casino crowd, as they are when you stand at the table. The quieter ones (chips, clicks, buttons) no longer get lost in it.
 - **The machine and the casino around it can be heard.** Coins for the bet, payouts and inserted credits; a card for each one turned up on the deal and the draw; a click for each hold; and a result by what the hand did for you: a big win for four of a kind or better, a win, an even hand when you only get your bet back, or a loss. The crowd plays on the setup page and at the machine, not on Analysis and History.
 - **Two switches in the top bar,** Game sound and Casino crowd. Both start on and are remembered. Browsers keep a page silent until the first click or key press.
 
