@@ -30,17 +30,17 @@ export default defineNuxtConfig({
         { property: 'og:image', content: 'https://videopoker.metaincognita.com/og-image.png' },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
-        { property: 'og:image:alt', content: 'Video Poker Trainer: a 9/6 Jacks or Better hand A-Q-J-10-9 with the four clubs held, beside the exact expected value of the top holds.' },
+        { property: 'og:image:alt', content: 'Video Poker in lights over a royal flush in spades, all five cards held, with three casino scenes behind: a Venetian canal, a flower garden and a neon strip.' },
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:title', content: 'Video Poker Trainer' },
         { name: 'twitter:description', content: 'Exhaustive EV analysis of all 32 holds on every hand, mistake cost tracking in dollars, and pay-table literacy across Jacks or Better, Bonus Poker, Double Bonus and Deuces Wild.' },
         { name: 'twitter:image', content: 'https://videopoker.metaincognita.com/og-image.png' },
-        { name: 'twitter:image:alt', content: 'Video Poker Trainer: a 9/6 Jacks or Better hand A-Q-J-10-9 with the four clubs held, beside the exact expected value of the top holds.' }
+        { name: 'twitter:image:alt', content: 'Video Poker in lights over a royal flush in spades, all five cards held, with three casino scenes behind: a Venetian canal, a flower garden and a neon strip.' }
       ]
     }
   },
 
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/skins.css'],
 
   ui: {
     colorMode: false

@@ -513,8 +513,6 @@ function downloadResults() {
           Verifies the engine produces returns matching published theoretical values.
         </p>
       </div>
-
-      <AppFooter />
     </div>
   </div>
 </template>

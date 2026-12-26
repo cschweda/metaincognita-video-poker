@@ -106,6 +106,25 @@ describe('casino sound, with Web Audio', () => {
     a.undo()
   })
 
+  it('plays a tune note for note, cuts it off on request, and obeys the game switch', async () => {
+    const a = await load()
+    const notes = [0, 0.1].map(at => ({ freq: 440, at, dur: 0.2, vol: 0.1, type: 'sine' as const }))
+    a.playNotes(notes)()
+    expect(made).toHaveLength(0)
+    a.unlockAudio()
+    made = []
+    const stop = a.playNotes(notes)
+    expect(started().map(n => n.start.mock.calls[0]![0])).toEqual([1, 1.1])
+    const channel = made[0]!
+    stop()
+    expect(channel.gain.value).toBe(0)
+    a.setSoundOn('game', false)
+    made = []
+    a.playNotes(notes)
+    expect(started()).toHaveLength(0)
+    a.undo()
+  })
+
   it('a loop runs until it is stopped, once', async () => {
     const a = await load()
     a.unlockAudio()

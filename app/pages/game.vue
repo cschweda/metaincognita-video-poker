@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { useFitMachine } from '~/composables/useFitMachine'
+import { useSkin } from '~/composables/useSkin'
 import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 
 const game = useGameStore()
+const { skin, showPanels } = useSkin()
+const machineColumn = ref<HTMLElement | null>(null)
+useFitMachine(machineColumn, () => skin.value !== null, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet)
 const rulesOpen = ref(false)
 const confirmVariantOpen = ref(false)
 const pendingVariantTableId = ref<string | null>(null)
@@ -117,7 +122,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="vp-page">
+  <div
+    class="vp-page"
+    :class="{ skinned: skin }"
+    :data-skin="skin?.id"
+  >
+    <SkinScene
+      v-if="skin"
+      :skin="skin"
+    />
+
     <!-- TOP NAV -->
     <div class="vp-nav">
       <div class="vp-nav__inner">
@@ -213,12 +227,6 @@ onUnmounted(() => {
 
     <!-- Info bar — matches NLH top bar pattern -->
     <div class="vp-infobar">
-      <NuxtLink
-        to="/"
-        class="vp-infobar__back"
-      >
-        <span>&larr;</span> Home
-      </NuxtLink>
       <div class="vp-infobar__center">
         <span
           v-if="game.stats.handsPlayed > 0 || game.phase !== 'idle'"
@@ -228,6 +236,7 @@ onUnmounted(() => {
         <span class="vp-infobar__phase">{{ game.phase === 'idle' ? 'ready' : game.phase }}</span>
       </div>
       <div class="vp-infobar__right">
+        <SkinPicker />
         <div class="vp-infobar__balance">
           <span class="vp-infobar__balance-label">Balance</span>
           <span
@@ -237,29 +246,36 @@ onUnmounted(() => {
             ${{ game.creditsAsDollars }}
           </span>
         </div>
-        <NuxtLink
-          to="/history"
-          class="vp-infobar__link"
-        >History</NuxtLink>
       </div>
     </div>
 
     <!-- MAIN: three columns -->
     <div class="vp-main">
-      <div class="vp-col-left">
+      <div
+        v-show="showPanels"
+        class="vp-col-left"
+      >
         <BankrollPanel />
       </div>
-      <div class="vp-col-center">
+      <div
+        ref="machineColumn"
+        class="vp-col-center"
+      >
+        <div
+          v-if="skin"
+          class="skin-sign"
+          aria-hidden="true"
+        >
+          {{ skin.sign }}
+        </div>
         <GameMachine />
       </div>
-      <div class="vp-col-right">
+      <div
+        v-show="showPanels"
+        class="vp-col-right"
+      >
         <TrainingPanel />
       </div>
-    </div>
-
-    <!-- BOTTOM FOOTER -->
-    <div class="vp-footer">
-      <AppFooter />
     </div>
   </div>
 </template>
@@ -267,7 +283,7 @@ onUnmounted(() => {
 <style scoped>
 /* Page shell — NOT flexbox column, just a plain block so children can be independently centered */
 /* 100% (not 100vh) of the layout's scrolling <main>, which is the viewport less
-   the top status bar — 100vh here would overflow the shell by the bar's height */
+   the bars above and below it — 100vh here would overflow the shell */
 .vp-page {
   min-height: 100%;
   background: linear-gradient(180deg, #080812 0%, #121224 40%, #080812 100%);
@@ -283,20 +299,6 @@ onUnmounted(() => {
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
-}
-
-.vp-infobar__back {
-  font-size: 0.75rem;
-  color: #6b7280;
-  text-decoration: none;
-  transition: color 0.15s;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.vp-infobar__back:hover {
-  color: #e5e7eb;
 }
 
 .vp-infobar__center {
@@ -355,17 +357,6 @@ onUnmounted(() => {
 
 .vp-infobar__balance-value--down {
   color: var(--vp-loss);
-}
-
-.vp-infobar__link {
-  font-size: 0.75rem;
-  color: #6b7280;
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.vp-infobar__link:hover {
-  color: #e5e7eb;
 }
 
 .vp-nav {
@@ -440,7 +431,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 16px;
-  padding: 8px 16px;
+  padding: 8px 16px 16px;
   align-items: flex-start;
 }
 
@@ -450,8 +441,8 @@ onUnmounted(() => {
   flex-shrink: 0;
   position: sticky;
   top: 12px;
-  /* 12px gutter top and bottom, inside the viewport less the 37px status bar */
-  max-height: calc(100vh - 61px);
+  /* 12px gutter top and bottom, inside the window less the bars above and below */
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
 }
 
@@ -489,12 +480,5 @@ onUnmounted(() => {
     row-gap: 4px;
     padding: 6px 12px;
   }
-}
-
-/* FOOTER — full viewport width, centered; the shared AppFooter supplies the
-   nav itself (its top border replaces the old vp-footer border) */
-.vp-footer {
-  width: 100%;
-  padding: 0 16px 16px;
 }
 </style>
