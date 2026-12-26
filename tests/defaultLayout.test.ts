@@ -23,7 +23,7 @@ const appDir = resolve(process.cwd(), 'app')
 const mountOptions = {
   global: {
     components: { AppHubLink, SoundSwitches },
-    stubs: { UIcon: true }
+    stubs: { UIcon: true, AppFooter: true, NuxtLink: { props: ['to'], template: '<a :href="to"><slot /></a>' } }
   }
 }
 
@@ -53,6 +53,19 @@ describe('default layout', () => {
     expect(a.element.tagName).toBe('A')
     expect(a.attributes('href')).toBe('https://metaincognita.com/#casino-table-games')
     expect(a.attributes('target')).toBeUndefined()
+  })
+
+  it('goes back to the machine selection from every page but that one', () => {
+    for (const path of ['/game', '/analysis', '/history']) {
+      expect(mountAt(path).get('[data-test="machines-link"]').attributes('href')).toBe('/')
+    }
+    expect(mountAt('/').find('[data-test="machines-link"]').exists()).toBe(false)
+  })
+
+  it('puts the bottom bar under every page', () => {
+    for (const path of ['/', '/game', '/analysis', '/history']) {
+      expect(mountAt(path).find('main + app-footer-stub').exists()).toBe(true)
+    }
   })
 
   it('pins the hub exit to the far left of the status bar', () => {

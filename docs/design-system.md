@@ -206,9 +206,9 @@ Before the bar, every page sized itself to the viewport (`min-h-screen`, `min-he
 |-------|-----|
 | `min-h-screen` on a page root | `min-h-full` — 100% of the scrolling `<main>` |
 | `min-height: 100vh` in page CSS | `min-height: 100%` |
-| `calc(100vh - 24px)` | `calc(100vh - 61px)` — the same 24px of gutters, **plus the 37px bar** |
+| `calc(100vh - 24px)` | `calc(100vh - 96px)` — the same 24px of gutters, **plus the two 36px bars** |
 
-`vh` still means the *window*, which now includes the bar. Anything computing `calc(100vh - …)` must subtract 37px on top of whatever it already accounted for. From `game.vue`:
+`vh` still means the *window*, which now includes the bar. Anything computing `calc(100vh - …)` must subtract 72px (both bars) on top of whatever it already accounted for. From `game.vue`:
 
 ```css
 /* 100% (not 100vh) of the layout's scrolling <main>, which is the viewport less
@@ -221,8 +221,8 @@ Before the bar, every page sized itself to the viewport (`min-h-screen`, `min-he
 .vp-col-right {
   position: sticky;
   top: 12px;
-  /* 12px gutter top and bottom, inside the viewport less the 37px status bar */
-  max-height: calc(100vh - 61px);
+  /* 12px gutter top and bottom, inside the window less the bars above and below */
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
 }
 ```
@@ -238,7 +238,6 @@ Every page renders inside the shell's `<main>`, using this structure:
   <div class="max-w-{size} mx-auto px-4 py-{n}">
     <!-- Header -->
     <!-- Content -->
-    <!-- Footer -->
   </div>
 </div>
 ```
@@ -270,30 +269,11 @@ The in-page header. It is page furniture and sits **below** the global status ba
 
 Its "Home" goes to *this app's* setup page (`/`). It is **not** the hub exit and does not replace it — the two are different controls, and both are on the page.
 
-### Footer Pattern
+### Bottom Bar
 
-Also in-page, also below the bar. The nav row a page ends with:
+`AppFooter.vue`, owned by the layout like the top bar and shown under every page: Game, History, Stats, Story and Lab, then the analysis status and GitHub. `h-9`, `bg-gray-900`, `border-t border-gray-800`, as in metaincognita-slots. Pages carry no footer of their own. Stats and Story are modals, so they open over whatever page you are on.
 
-```html
-<footer class="border-t border-gray-800 pt-4 mt-10 flex items-center justify-center gap-4 text-xs text-gray-500">
-  <NuxtLink to="/" class="hover:text-gray-300 transition-colors">Home</NuxtLink>
-  <span>&middot;</span>
-  <NuxtLink to="/game" class="hover:text-gray-300 transition-colors">Game</NuxtLink>
-  <span>&middot;</span>
-  <NuxtLink to="/analysis" class="hover:text-gray-300 transition-colors">Analysis</NuxtLink>
-  <span>&middot;</span>
-  <NuxtLink to="/history" class="hover:text-gray-300 transition-colors">History</NuxtLink>
-  <AnalysisStatus />
-  <span>&middot;</span>
-  <a href="https://github.com/cschweda/{repo}" target="_blank" rel="noopener" class="hover:text-gray-300 transition-colors flex items-center gap-1">GitHub</a>
-</footer>
-```
-
-A page omits its own link: the setup page has no "Home", the game page has no "Game". Copy the *pattern*, not this app's markup — video poker deviates twice. `index.vue` uses a plain `<div>` with the same classes minus `mt-10`, and `game.vue` re-implements the row in scoped CSS (`.vp-footer`) to match the machine's chrome. `<AnalysisStatus />` rides in the footer on setup, game and history, but not on analysis — that page reports its own run inline.
-
-This footer is *not* a substitute for the status bar. It navigates **within** the app; the bar leaves it.
-
----
+The way back to the machine selection is **← Machines** in the top bar, beside the hub exit. A session in progress survives the trip: the setup page offers to resume it.
 
 ## Component Patterns
 

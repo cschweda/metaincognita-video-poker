@@ -463,9 +463,6 @@ function exportHandHistory() {
           </div>
         </div>
       </template>
-
-      <!-- Footer -->
-      <AppFooter />
     </div>
   </div>
 </template>

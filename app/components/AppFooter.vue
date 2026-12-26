@@ -1,50 +1,92 @@
+<!-- The bottom bar, fixed under every page like the one in metaincognita-slots. The
+     layout owns it; pages carry no footer of their own. Stats and Story open over
+     whatever page you are on. -->
 <script setup lang="ts">
-// The one footer. Previously copy-pasted into all four pages with an inline
-// octocat SVG each — and they had already drifted. Keep nav, status, and the
-// GitHub link here only. Per docs/design-system.md a page omits its own
-// link, and the analysis page reports its own run, so it carries no
-// AnalysisStatus.
 const route = useRoute()
+const statsOpen = ref(false)
+const storyOpen = ref(false)
 
-const NAV = [
-  { to: '/', label: 'Home' },
-  { to: '/game', label: 'Game' },
-  { to: '/analysis', label: 'Analysis' },
-  { to: '/history', label: 'History' }
-]
-
-const links = computed(() => NAV.filter(link => link.to !== route.path))
-const showAnalysisStatus = computed(() => route.path !== '/analysis')
+const ITEM = 'flex h-full items-center gap-1.5 text-xs transition-colors text-gray-400 hover:text-gray-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-400'
+const current = (to: string) => route.path.replace(/(.)\/$/, '$1') === to
+const linkProps = (to: string) => ({
+  to,
+  'class': [ITEM, { 'text-primary-400!': current(to) }],
+  'aria-current': current(to) ? 'page' as const : undefined
+})
 </script>
 
 <template>
-  <footer class="border-t border-gray-800 pt-4 mt-10 flex items-center justify-center gap-4 text-xs text-gray-400">
-    <template
-      v-for="(link, i) in links"
-      :key="link.to"
-    >
-      <span
-        v-if="i > 0"
-        aria-hidden="true"
-      >&middot;</span>
-      <NuxtLink
-        :to="link.to"
-        class="hover:text-gray-300 transition-colors"
-      >{{ link.label }}</NuxtLink>
-    </template>
-    <AnalysisStatus v-if="showAnalysisStatus" />
-    <span aria-hidden="true">&middot;</span>
-    <a
-      href="https://github.com/cschweda/metaincognita-video-poker"
-      target="_blank"
-      rel="noopener"
-      class="hover:text-gray-300 transition-colors flex items-center gap-1"
-    >
-      <UIcon
-        name="i-simple-icons-github"
-        class="w-3.5 h-3.5"
-      />
-      GitHub
-    </a>
-  </footer>
+  <nav
+    aria-label="Pages"
+    class="h-9 shrink-0 flex items-center justify-between gap-3 px-3 bg-gray-900 border-t border-gray-800"
+  >
+    <div class="flex h-full items-center gap-4 max-sm:gap-3">
+      <NuxtLink v-bind="linkProps('/game')">
+        <UIcon
+          name="i-lucide-spade"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        Game
+      </NuxtLink>
+      <NuxtLink v-bind="linkProps('/history')">
+        <UIcon
+          name="i-lucide-scroll-text"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        History
+      </NuxtLink>
+      <button
+        type="button"
+        :class="ITEM"
+        aria-haspopup="dialog"
+        data-test="open-stats"
+        @click="statsOpen = true"
+      >
+        <UIcon
+          name="i-lucide-chart-column"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        Stats
+      </button>
+      <button
+        type="button"
+        :class="ITEM"
+        aria-haspopup="dialog"
+        data-test="open-story"
+        @click="storyOpen = true"
+      >
+        <UIcon
+          name="i-lucide-landmark"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        Story
+      </button>
+      <NuxtLink v-bind="linkProps('/analysis')">
+        <UIcon
+          name="i-lucide-flask-conical"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        Lab
+      </NuxtLink>
+    </div>
+    <div class="flex h-full items-center gap-3 min-w-0">
+      <!-- the Lab reports its own run -->
+      <AnalysisStatus v-if="!current('/analysis')" />
+      <span class="text-[10px] text-gray-400 max-md:sr-only">Play money only</span>
+      <a
+        href="https://github.com/cschweda/metaincognita-video-poker"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex h-full items-center px-1 text-gray-400 hover:text-gray-200 transition-colors"
+        aria-label="Source on GitHub"
+      >
+        <UIcon
+          name="i-simple-icons-github"
+          class="w-3.5 h-3.5"
+        />
+      </a>
+    </div>
+    <StatsModal v-model:open="statsOpen" />
+    <StoryModal v-model:open="storyOpen" />
+  </nav>
 </template>

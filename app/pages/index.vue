@@ -29,7 +29,7 @@ function openRules(variant: string) {
 
 // A session is in progress once a hand has been dealt. Starting a game or
 // changing the denomination replaces it, so both ask first — they used to
-// wipe the hand history silently, while the footer's Game link resumed it.
+// wipe the hand history silently, while the bottom bar's Game link resumed it.
 const sessionActive = computed(() => game.stats.handsPlayed > 0 || game.phase !== 'idle')
 
 const confirmOpen = ref(false)
@@ -309,8 +309,6 @@ function changeDenomination(value: number) {
         PLAY {{ selectedPayTable.variant }}
         ({{ selectedPayTable.shortName }})
       </UButton>
-
-      <AppFooter />
     </div>
   </div>
 </template>

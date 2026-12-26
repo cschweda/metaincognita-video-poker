@@ -4,6 +4,25 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Skins
+
+- **Four looks:** Neon Strip, Canal, Garden and Classic, picked from the Look menu at the machine and remembered. New visitors start in Neon Strip; Classic is the original machine.
+- **The room answers the game.** Lights sweep on the deal and the draw, cards land with a burst, holds light up, and wins grow from a few coins to a full-screen royal. The next deal ends any celebration at once.
+- **It gives nothing away.** Until the draw the scene knows the phase, the cards face up and the holds, never how good the hand is.
+- **Each look has its own music,** on the Game sound switch.
+- **DEAL is always in view in a skin:** the machine sizes itself to the window, and on phones the game tabs become two swipeable rows. The side panels can be hidden to see more of the room.
+- Reduced motion gets a still picture. Dealing, timing, pay tables and all the math are unchanged.
+
+### Navigation
+
+- **A bottom bar on every page,** as in the slots simulator: Game, History, Stats, Story and Lab (the Analysis page). It replaces the row of links that used to sit at the end of each page.
+- **Stats** adds up the session: won, lost, mistakes, and how often each paying hand came up. **Story** tells where the game you are playing came from. Both open over the page you are on.
+- **← Machines** in the top bar goes back to the machine selection from anywhere. A session in progress is kept, and Resume Session picks it up.
+
+### Share card
+
+- A new, colorful og:image with the three casino rooms and a royal flush.
+
 ### Sound
 
 - Game sounds are a little louder than the casino crowd, as they are when you stand at the table. The quieter ones (chips, clicks, buttons) no longer get lost in it.
