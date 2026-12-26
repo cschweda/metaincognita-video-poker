@@ -5,6 +5,7 @@ import type { HandHistoryEntry } from '../../app/stores/game'
 import type { HoldAnalysis } from '../../app/utils/evCalculator'
 import { useGameStore } from '../../app/stores/game'
 import { useAnalysisStore } from '../../app/stores/analysis'
+import { useTrophyStore } from '../../app/stores/trophies'
 
 /**
  * Nuxt auto-imports these into every SFC; component tests mount the SFCs
@@ -14,7 +15,7 @@ import { useAnalysisStore } from '../../app/stores/analysis'
 export function installNuxtGlobals(extra: Record<string, unknown> = {}) {
   Object.assign(globalThis as Record<string, unknown>, {
     computed, ref, watch, onMounted, onUnmounted,
-    useGameStore, useAnalysisStore,
+    useGameStore, useAnalysisStore, useTrophyStore,
     useHead: () => {},
     defineOptions: () => {},
     useRoute: () => ({ path: '/' }),
@@ -61,6 +62,7 @@ export function historyEntry(handNumber: number, over: Partial<HandHistoryEntry>
     mistakeCost: 0,
     analyzed: true,
     wasMistake: false,
+    hinted: true,
     handResult: null,
     payout: 0,
     balanceAfter: 100 - handNumber * 5,

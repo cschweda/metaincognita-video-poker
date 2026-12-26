@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import type { Card } from '~/utils/cards'
 import { createDeck, shuffle } from '~/utils/cards'
@@ -10,6 +10,7 @@ import { analyzeHandAsync } from '~/utils/evAnalysisClient'
 import { replayHandsThroughPersona, PERSONAS } from '~/utils/botPersonas'
 import { formatDollars } from '~/utils/format'
 import type { DealtHand, PersonaResult } from '~/utils/botPersonas'
+import { BUY_IN, DEFAULT_GOAL } from '~/utils/sessionGoal'
 
 export type GamePhase = 'idle' | 'dealing' | 'dealt' | 'drawing' | 'result'
 
@@ -26,6 +27,8 @@ export interface HandHistoryEntry {
   analyzed: boolean
   /** Same test as stats.totalMistakes — the one definition of a mistake */
   wasMistake: boolean
+  /** The optimal play was on show at some point before the draw */
+  hinted: boolean
   handResult: string | null
   payout: number
   /** Credits on the machine once this hand was paid (reflects inserted credits) */
@@ -57,7 +60,13 @@ export const useGameStore = defineStore('game', () => {
 
   // --- Game state ---
   const phase = ref<GamePhase>('idle')
-  const credits = ref<number>(100)
+  const credits = ref<number>(BUY_IN)
+  /** Coins to leave with, or null for practice. A goal session has no cash machine. */
+  const goal = ref<number | null>(DEFAULT_GOAL)
+  /** Every coin put in this session: what up and down are measured from */
+  const bought = ref<number>(BUY_IN)
+  /** The money is in your pocket. Only a new session deals again. */
+  const cashedOut = ref<boolean>(false)
   const hand = ref<(Card | null)[]>([null, null, null, null, null])
   const held = ref<boolean[]>([false, false, false, false, false])
   const faceDown = ref<boolean[]>([true, true, true, true, true])
@@ -141,12 +150,17 @@ export const useGameStore = defineStore('game', () => {
 
   const canBet = computed(() => phase.value === 'idle' || phase.value === 'result')
   const canHold = computed(() => phase.value === 'dealt')
-  const canDeal = computed(() => canBet.value && credits.value >= coinsBet.value)
+  const canDeal = computed(() => canBet.value && !cashedOut.value && credits.value >= coinsBet.value)
   const canDraw = computed(() => phase.value === 'dealt')
   const anyHeld = computed(() => held.value.some(h => h))
 
   const creditsAsDollars = computed(() => formatDollars(credits.value, denomination.value))
   const betAsDollars = computed(() => formatDollars(coinsBet.value, denomination.value))
+
+  /** Up or down on the session. A bet leaves the moment it is made. */
+  const netCoins = computed(() => credits.value - bought.value)
+  const goalReached = computed(() => goal.value !== null && canBet.value && credits.value >= goal.value)
+  const broke = computed(() => goal.value !== null && canBet.value && credits.value < coinsBet.value)
 
   const effectiveReturn = computed(() => {
     if (stats.value.totalWagered === 0) return 0
@@ -202,7 +216,7 @@ export const useGameStore = defineStore('game', () => {
     // reset the entire session — different game, fresh start
     const oldVariant = PAY_TABLES[oldId]?.variant
     const newVariant = PAY_TABLES[id]!.variant
-    if (oldVariant !== newVariant) {
+    if (oldVariant !== newVariant || cashedOut.value) {
       resetSession()
     } else {
       resetGame()
@@ -231,6 +245,8 @@ export const useGameStore = defineStore('game', () => {
       sessionEnded.value = false
       personaResults.value = []
     }
+
+    hinted = showHints.value
 
     // Deduct bet
     credits.value -= coinsBet.value
@@ -423,6 +439,7 @@ export const useGameStore = defineStore('game', () => {
           mistakeCost: analysisReady ? lastMistakeCost.value : 0,
           analyzed: analysisReady,
           wasMistake: analysisReady && !wasOptimal.value,
+          hinted,
           handResult: handName,
           payout: resultPayout.value,
           balanceAfter: credits.value
@@ -484,6 +501,12 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  // Hints seen at any point before the draw count, so switching them off last doesn't hide it
+  let hinted = false
+  watch(showHints, (on) => {
+    if (on && phase.value !== 'drawing') hinted = true
+  }, { flush: 'sync' })
+
   function dealOrDraw() {
     if (phase.value === 'dealt') {
       draw()
@@ -494,7 +517,9 @@ export const useGameStore = defineStore('game', () => {
 
   function insertCredits() {
     // Like feeding a real machine: adds money, the session continues
-    credits.value += 100
+    if (goal.value !== null) return
+    credits.value += BUY_IN
+    bought.value += BUY_IN
   }
 
   /**
@@ -537,7 +562,9 @@ export const useGameStore = defineStore('game', () => {
 
   function resetSession() {
     stats.value = { handsPlayed: 0, handsWon: 0, totalWagered: 0, totalReturned: 0, totalMistakes: 0, totalEVLost: 0 }
-    credits.value = 100
+    credits.value = BUY_IN
+    bought.value = BUY_IN
+    cashedOut.value = false
     handHistory.value = []
     dealtDecks.value = []
     // Only here, not in resetGame: a pay-table switch within a variant keeps
@@ -575,6 +602,18 @@ export const useGameStore = defineStore('game', () => {
     sessionEnded.value = true
   }
 
+  /** Take the money and stop. Losing the last of it counts: there is nothing left to stop. */
+  function cashOut() {
+    if (cashedOut.value || !canBet.value || stats.value.handsPlayed === 0) return
+    endSession()
+    cashedOut.value = true
+  }
+
+  /** What to leave with. It is set before a session, never during one. */
+  function setGoal(coins: number | null) {
+    if (stats.value.handsPlayed === 0 && phase.value === 'idle') goal.value = coins
+  }
+
   return {
     // State
     payTableId,
@@ -583,6 +622,9 @@ export const useGameStore = defineStore('game', () => {
     showHints,
     phase,
     credits,
+    goal,
+    bought,
+    cashedOut,
     hand,
     held,
     faceDown,
@@ -616,6 +658,9 @@ export const useGameStore = defineStore('game', () => {
     anyHeld,
     creditsAsDollars,
     betAsDollars,
+    netCoins,
+    goalReached,
+    broke,
     effectiveReturn,
     currentHoldAnalysis,
     sessionElapsedMinutes,
@@ -633,6 +678,8 @@ export const useGameStore = defineStore('game', () => {
     tickClock,
     resetGame,
     resetSession,
-    endSession
+    endSession,
+    cashOut,
+    setGoal
   }
 })

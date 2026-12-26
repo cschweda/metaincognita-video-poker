@@ -3,26 +3,34 @@ import { formatDollars, formatSignedDollars } from '~/utils/format'
 
 // Win/loss banner at the top of the result phase.
 const game = useGameStore()
+// A hand that only returns the bet is neither
+const outcome = computed(() => game.resultPayout > game.coinsBet ? 'win' : game.resultPayout === game.coinsBet ? 'even' : 'loss')
 </script>
 
 <template>
   <div
     class="trb"
-    :class="game.resultPayout > 0 ? 'trb--win' : 'trb--loss'"
+    :class="`trb--${outcome}`"
   >
     <div class="trb__icon">
-      {{ game.resultPayout > 0 ? '&#10004;' : '&#10006;' }}
+      {{ { win: '&#10004;', even: '=', loss: '&#10006;' }[outcome] }}
     </div>
     <div>
       <div class="trb__hand">
         {{ game.resultHandName || 'No Win' }}
       </div>
       <div
-        v-if="game.resultPayout > 0"
+        v-if="outcome === 'win'"
         class="trb__payout"
       >
         Won ${{ formatDollars(game.resultPayout, game.denomination) }}
         <span class="trb__net">(net {{ formatSignedDollars(game.resultPayout - game.coinsBet, game.denomination) }})</span>
+      </div>
+      <div
+        v-else-if="outcome === 'even'"
+        class="trb__payout trb__payout--even"
+      >
+        Your ${{ game.betAsDollars }} back. Nothing won or lost.
       </div>
       <div
         v-else
@@ -51,6 +59,20 @@ const game = useGameStore()
 .trb--loss {
   background: rgba(127, 29, 29, 0.2);
   border: 2px solid rgba(248, 113, 113, 0.3);
+}
+
+.trb--even {
+  background: rgba(148, 163, 184, 0.12);
+  border: 2px solid rgba(203, 213, 225, 0.35);
+}
+
+.trb--even .trb__icon {
+  background: #cbd5e1;
+  color: #0f172a;
+}
+
+.trb--even .trb__hand {
+  color: #e2e8f0;
 }
 
 .trb__icon {
@@ -98,6 +120,10 @@ const game = useGameStore()
 
 .trb__payout--loss {
   color: var(--vp-loss);
+}
+
+.trb__payout--even {
+  color: #e2e8f0;
 }
 
 .trb__net {

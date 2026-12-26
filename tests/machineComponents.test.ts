@@ -40,14 +40,14 @@ describe('ControlBar', () => {
     expect(button.attributes('disabled')).toBeUndefined()
   })
 
-  it('shows the balance and bet in dollars', () => {
+  it('shows the bet in dollars', () => {
     const wrapper = mount(ControlBar)
-    expect(wrapper.find('.control-bar__credits').text()).toContain('BALANCE $25.00')
     expect(wrapper.find('.control-bar__credits').text()).toContain('BET $1.25 (MAX)')
   })
 
   it('cannot deal without a full bet, and INSERT CREDITS adds 100', async () => {
     const game = useGameStore()
+    game.goal = null
     game.credits = 4
     const wrapper = mount(ControlBar)
     expect(wrapper.find('.ctrl-btn--primary').attributes('disabled')).toBeDefined()
@@ -73,6 +73,12 @@ describe('ResultDisplay', () => {
     expect(wrapper.text()).toContain('Full House')
     expect(wrapper.text()).toContain('$11.25')
     expect(wrapper.find('.result-display__text--win').exists()).toBe(true)
+
+    game.resultHandName = 'Jacks or Better'
+    game.resultPayout = 5
+    await wrapper.vm.$nextTick()
+    expect(wrapper.text()).toContain('Jacks or Better: your $1.25 back')
+    expect(wrapper.find('.result-display__text--win').exists()).toBe(false)
 
     game.resultHandName = null
     game.resultPayout = 0

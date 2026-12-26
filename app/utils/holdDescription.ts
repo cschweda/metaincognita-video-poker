@@ -2,6 +2,9 @@ import type { Card } from './cards'
 import { cardLabel, RANK_NAMES, SUIT_NAMES } from './cards'
 import { rankCounts } from './handShape'
 
+/** "Sevens", and "Sixes" */
+const plural = (rank: number) => rank === 6 ? 'Sixes' : `${RANK_NAMES[rank]}s`
+
 /**
  * Human-readable description of a hold, e.g. "Hold the pair of Sevens".
  * Used by the training panel's OPTIMAL PLAY headline.
@@ -33,14 +36,14 @@ export function describeHold(cards: Card[], isDeucesWild: boolean): string {
     : ''
 
   if (naturals.length === 2 && pairs.length === 1) {
-    return `Hold the pair of ${RANK_NAMES[Number(pairs[0]![0])]}s${wildSuffix}`
+    return `Hold the pair of ${plural(Number(pairs[0]![0]))}${wildSuffix}`
   }
   if (naturals.length === 3 && pairs.length === 1 && [...rc.values()].includes(3)) {
-    return `Hold three ${RANK_NAMES[Number(pairs[0]![0])]}s${wildSuffix}`
+    return `Hold three ${plural(Number(pairs[0]![0]))}${wildSuffix}`
   }
   if (pairs.length === 2) {
     const [lo, hi] = pairs.map(([r]) => Number(r)).sort((a, b) => a - b)
-    return `Hold two pair — ${RANK_NAMES[hi!]}s and ${RANK_NAMES[lo!]}s${wildSuffix}`
+    return `Hold two pair — ${plural(hi!)} and ${plural(lo!)}${wildSuffix}`
   }
   // A suited draw is named for the best hand it reaches: a royal draw is
   // not "a flush draw" (four to a royal is worth ~18.5 coins per coin bet,

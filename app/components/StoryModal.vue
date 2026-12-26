@@ -1,9 +1,13 @@
 <!-- Where this game comes from, and how video poker got here. -->
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { GAME_STORIES, TIMELINE } from '~/utils/machineStory'
 
 const open = defineModel<boolean>('open', { default: false })
+const trophies = useTrophyStore()
+watch(open, (now) => {
+  if (now) trophies.earn('story')
+})
 const game = useGameStore()
 const story = computed(() => GAME_STORIES[game.payTable.variant])
 </script>

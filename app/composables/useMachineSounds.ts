@@ -71,6 +71,9 @@ export function useMachineSounds(): void {
     }
   })
 
+  watch(() => game.cashedOut, (out) => {
+    if (out && game.credits > 0) play('coins', INSERTED_COINS)
+  })
   watch(skin, () => stopTune())
   onUnmounted(() => stopTune())
 }
