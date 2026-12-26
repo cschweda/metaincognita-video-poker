@@ -31,7 +31,14 @@ export const useTrophyStore = defineStore('trophies', () => {
       localStorage.setItem(TROPHY_KEY, JSON.stringify({ tables: tables.value, earned: earned.value }))
     } catch { /* storage unavailable: they last until the page closes */ }
   }
+  /** Another tab may have earned some since: keep those, or saving would drop them. */
+  function merge(): void {
+    const now = load()
+    tables.value = [...new Set([...tables.value, ...now.tables])]
+    earned.value = [...new Set([...earned.value, ...now.earned])]
+  }
   function settle(ids: string[]): void {
+    merge()
     const fresh = [...new Set([...ids, ...followsFrom(tables.value, [...earned.value, ...ids])])].filter(id => !earned.value.includes(id))
     earned.value.push(...fresh)
     waiting.value.push(...fresh)

@@ -235,3 +235,13 @@ describe('trophies', () => {
     expect([t.earned, t.tables]).toEqual([['story'], []])
   })
 })
+
+describe('two tabs open', () => {
+  it('neither drops the trophies of the other', () => {
+    const here = useTrophyStore()
+    localStorage.setItem('vp-trophies', JSON.stringify({ tables: [], earned: [TROPHIES[1]!.id] }))
+    here.earn(TROPHIES[0]!.id)
+    expect(JSON.parse(localStorage.getItem('vp-trophies')!).earned).toHaveLength(2)
+    expect(here.waiting).toEqual([TROPHIES[0]!.id])
+  })
+})
