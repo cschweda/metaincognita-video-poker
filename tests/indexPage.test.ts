@@ -52,19 +52,48 @@ describe('home page — starting a game', () => {
     expect(game.stats.handsPlayed).toBe(7)
     expect(push).not.toHaveBeenCalled()
 
-    // Keep Session: nothing changes
-    await wrapper.findAll('[role="dialog"] button')[0]!.trigger('click')
+    // Cancel: nothing changes
+    await wrapper.findAll('[role="dialog"] button').find(b => b.text() === 'Cancel')!.trigger('click')
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
     expect(game.stats.handsPlayed).toBe(7)
     expect(game.payTableId).toBe('job-9-6')
 
-    // Start New Session: reset, switch, navigate
+    // Start over: reset, switch, navigate
     await playNow(wrapper, 3).trigger('click')
     await wrapper.find('[data-test="confirm-new-session"]').trigger('click')
     expect(game.stats.handsPlayed).toBe(0)
     expect(game.credits).toBe(100)
     expect(game.payTableId).toBe('deuces-wild-full')
     expect(push).toHaveBeenCalledWith('/game')
+  })
+
+  it('takes the money to the machine picked, with the goal and the hands so far', async () => {
+    const game = useGameStore()
+    game.setGoal(200)
+    game.stats.handsPlayed = 7
+    game.credits = 130
+    const wrapper = mount(IndexPage, { global: { stubs } })
+    await playNow(wrapper, 3).trigger('click')
+    const take = wrapper.get('[data-test="take-money"]')
+    expect(take.text()).toBe('Take my $32.50 there')
+    await take.trigger('click')
+    expect([game.payTableId, game.credits, game.goal, game.stats.handsPlayed]).toEqual(['deuces-wild-full', 130, 200, 7])
+    expect(push).toHaveBeenCalledWith('/game')
+  })
+
+  it('offers no money to take when it is gone, or while a bet is riding', async () => {
+    const game = useGameStore()
+    game.stats.handsPlayed = 7
+    game.credits = 2
+    const wrapper = mount(IndexPage, { global: { stubs } })
+    await playNow(wrapper, 3).trigger('click')
+    expect(wrapper.find('[data-test="take-money"]').exists()).toBe(false)
+
+    game.credits = 60
+    game.phase = 'dealt'
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('[data-test="take-money"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="hand-out"]').text()).toContain('hand in play')
   })
 
   it('a denomination change asks first mid-session and applies at once otherwise', async () => {

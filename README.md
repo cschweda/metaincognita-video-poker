@@ -16,6 +16,8 @@ You sit down with $25 and a goal, $37.50 unless you pick another. The money bar 
 
 The setup page gives the honest odds before you start. Playing every hand right, about 51 in 100 people turn $25 into $37.50 on 9/6 Jacks or Better. On 6/5 it is 38, and on Double Double Bonus 28. At the end you see what you left with, the most you had, what your mistakes cost, and how four other players would have done with your cards.
 
+You can change machines whenever you like, and your money, goal and hand history go with you.
+
 Prefer no pressure? **Practice** has no goal, and you can add credits.
 
 **Trophies** are for trying or learning something: 25 hands without a mistake, two pay tables of the same game, a session ended while ahead. None needs a bigger bet, a long session or a big win. They are kept in your browser.

@@ -16,6 +16,8 @@ export type GamePhase = 'idle' | 'dealing' | 'dealt' | 'drawing' | 'result'
 
 export interface HandHistoryEntry {
   handNumber: number
+  /** The machine it was played on */
+  payTableId: string
   dealtCards: Card[]
   finalCards: Card[]
   playerHeld: number[]
@@ -159,6 +161,11 @@ export const useGameStore = defineStore('game', () => {
 
   /** Up or down on the session. A bet leaves the moment it is made. */
   const netCoins = computed(() => credits.value - bought.value)
+  /** Every machine with a finished hand this session, in the order first played. */
+  const tablesPlayed = computed<PayTableDef[]>(() =>
+    [...new Set(handHistory.value.map(h => h.payTableId).reverse())].map(id => PAY_TABLES[id]!))
+  /** There is money to take to another machine, and no bet still riding on this one. */
+  const canMove = computed(() => canBet.value && !cashedOut.value && (goal.value === null ? credits.value > 0 : credits.value >= coinsBet.value))
   const goalReached = computed(() => goal.value !== null && canBet.value && credits.value >= goal.value)
   const broke = computed(() => goal.value !== null && canBet.value && credits.value < coinsBet.value)
 
@@ -210,13 +217,10 @@ export const useGameStore = defineStore('game', () => {
   function setPayTable(id: string) {
     if (!canBet.value) return
     if (!PAY_TABLES[id]) return
-    const oldId = payTableId.value
     payTableId.value = id
-    // If the variant changed (not just a pay table within the same variant),
-    // reset the entire session — different game, fresh start
-    const oldVariant = PAY_TABLES[oldId]?.variant
-    const newVariant = PAY_TABLES[id]!.variant
-    if (oldVariant !== newVariant || cashedOut.value) {
+    // Walking to another machine takes the session along: the money, the goal
+    // and the hands so far. Each dealt hand remembers the table it was dealt on.
+    if (cashedOut.value) {
       resetSession()
     } else {
       resetGame()
@@ -430,6 +434,7 @@ export const useGameStore = defineStore('game', () => {
         // Add to hand history
         handHistory.value.unshift({
           handNumber: stats.value.handsPlayed,
+          payTableId: payTableId.value,
           dealtCards: dealtCards.filter((c): c is Card => c !== null),
           finalCards: [...finalCards],
           playerHeld: playerHeldIndices,
@@ -660,6 +665,8 @@ export const useGameStore = defineStore('game', () => {
     betAsDollars,
     netCoins,
     goalReached,
+    tablesPlayed,
+    canMove,
     broke,
     effectiveReturn,
     currentHoldAnalysis,

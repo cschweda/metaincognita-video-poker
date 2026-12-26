@@ -53,6 +53,7 @@ export function historyEntry(handNumber: number, over: Partial<HandHistoryEntry>
   const dealt = cards('As Kh 7d 4c 9s')
   return {
     handNumber,
+    payTableId: 'job-9-6',
     dealtCards: dealt,
     finalCards: cards('As Ah 3d 8c Ts'),
     playerHeld: [0],
