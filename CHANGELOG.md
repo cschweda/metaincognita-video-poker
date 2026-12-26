@@ -4,6 +4,23 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Playing for money
+
+- **Every session has a goal.** You bring $25 and pick what to leave with: $31.25, $37.50 or $50 (more at higher denominations). The setup page gives the odds of getting there with perfect play, for the pay table you picked. **Practice** is the old way: no goal, and credits whenever you want them.
+- **Your money is the biggest number at the machine,** with up or down beside it and the distance to the goal. The bet visibly leaves and wins roll up. It replaces the small balance figures elsewhere on the page.
+- **Cash out** replaces End Session, and it is final. The results show what you left with, your best hand, the most you had, what mistakes cost you, and how the four other players would have done.
+- **Getting your bet back no longer looks like a win.** It says so in plain words, without the gold.
+- The machine now fits the window in Classic too, so DEAL stays in view.
+
+### Trophies
+
+- **Thirteen trophies,** on their own page in the bottom bar. All are for trying or learning something; none needs a bigger bet, a long session or a big win. They are kept in the browser.
+
+### Fixed
+
+- The hint said "Hold the pair of Sixs".
+- The selected game's Play Now button had low contrast.
+
 ### Skins
 
 - **Four looks:** Neon Strip, Canal, Garden and Classic, picked from the Look menu at the machine and remembered. New visitors start in Neon Strip; Classic is the original machine.

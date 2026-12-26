@@ -40,16 +40,6 @@ const netResult = computed(() => {
 
 <template>
   <div class="bankroll-panel">
-    <!-- Bankroll -->
-    <div class="bp-section">
-      <div class="bp-label">
-        BALANCE
-      </div>
-      <div class="bp-value bp-value--large">
-        ${{ game.creditsAsDollars }}
-      </div>
-    </div>
-
     <!-- Current bet -->
     <div class="bp-section">
       <div class="bp-label">
@@ -135,7 +125,7 @@ const netResult = computed(() => {
         </div>
         <div
           class="bp-hand-result"
-          :class="game.resultPayout > 0 ? 'bp-hand-result--win' : 'bp-hand-result--loss'"
+          :class="game.resultPayout > game.coinsBet ? 'bp-hand-result--win' : 'bp-hand-result--loss'"
         >
           {{ game.resultHandName || 'No Win' }}
         </div>
@@ -191,17 +181,6 @@ const netResult = computed(() => {
           tooltip="Minutes since this session started."
         />
       </div>
-    </template>
-
-    <!-- End session button -->
-    <template v-if="game.stats.handsPlayed >= 3 && !game.sessionEnded">
-      <div class="bp-divider" />
-      <button
-        class="bp-end-session"
-        @click="game.endSession()"
-      >
-        End Session
-      </button>
     </template>
 
     <!-- Session ended — persona results teaser -->
@@ -274,12 +253,6 @@ const netResult = computed(() => {
   color: #e0e0ff;
 }
 
-.bp-value--large {
-  font-size: 1.1rem;
-  color: var(--vp-win);
-  text-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
-}
-
 .bp-value--good {
   color: var(--vp-win);
 }
@@ -346,28 +319,6 @@ const netResult = computed(() => {
   color: var(--vp-win);
   font-weight: 700;
   margin-top: 2px;
-}
-
-.bp-end-session {
-  width: 100%;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid #4a4a6e;
-  background: linear-gradient(180deg, #3a3a5e, #2a2a4e);
-  color: #e0e0ff;
-  font-size: 0.65rem;
-  font-weight: 700;
-  font-family: 'Fira Code', monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.bp-end-session:hover {
-  background: linear-gradient(180deg, #4a4a6e, #3a3a5e);
-  border-color: var(--vp-gold);
-  color: var(--vp-gold-bright);
 }
 
 .bp-link-btn {

@@ -6,6 +6,10 @@ const props = defineProps<{
 }>()
 
 const open = defineModel<boolean>('open', { default: false })
+const trophies = useTrophyStore()
+watch(open, (now) => {
+  if (now) trophies.earn('rules')
+})
 
 const rules = computed(() => VARIANT_RULES[props.variant])
 </script>

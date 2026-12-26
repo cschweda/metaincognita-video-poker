@@ -97,6 +97,7 @@ describe('machine sounds', () => {
     const game = useGameStore()
     await playPat('2s 5h 7d 9c Js')
     vi.mocked(play).mockClear()
+    game.goal = null
     game.insertCredits()
     await wrapper.vm.$nextTick()
     expect(heard()).toEqual(['coins'])

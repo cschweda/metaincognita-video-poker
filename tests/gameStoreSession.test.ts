@@ -54,6 +54,7 @@ describe('game store — session lifecycle', () => {
     const creditsBefore = store.credits
     const statsBefore = { ...store.stats }
 
+    store.goal = null
     store.insertCredits()
 
     expect(store.credits).toBe(creditsBefore + 100)
@@ -246,6 +247,7 @@ describe('game store — session lifecycle', () => {
 
   it('keeps every completed hand in history past 500 hands', async () => {
     const store = useGameStore()
+    store.goal = null
     for (let i = 0; i < 501; i++) {
       if (store.credits < store.coinsBet) store.insertCredits()
       await playOneHand(store)

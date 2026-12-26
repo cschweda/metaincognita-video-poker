@@ -6,7 +6,7 @@ import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 const game = useGameStore()
 const { skin, showPanels } = useSkin()
 const machineColumn = ref<HTMLElement | null>(null)
-useFitMachine(machineColumn, () => skin.value !== null, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet)
+useFitMachine(machineColumn, () => skin.value === null ? 1 : 1.3, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet, () => game.cashedOut)
 const rulesOpen = ref(false)
 const confirmVariantOpen = ref(false)
 const pendingVariantTableId = ref<string | null>(null)
@@ -20,7 +20,7 @@ function requestVariantChange(tableId: string) {
   if (newVariant === currentVariant) return
 
   // No session to lose — just switch
-  if (game.stats.handsPlayed === 0) {
+  if (game.stats.handsPlayed === 0 || game.cashedOut) {
     game.setPayTable(tableId)
     return
   }
@@ -204,7 +204,7 @@ onUnmounted(() => {
             </div>
           </div>
           <p class="text-gray-400 text-xs">
-            Tip: Use "End Session" first to see how your play compared to the bot personas before switching.
+            Tip: Cash out first to see how your play compared to the bot personas before switching.
           </p>
           <div class="flex gap-2 justify-end pt-2">
             <UButton
@@ -237,15 +237,6 @@ onUnmounted(() => {
       </div>
       <div class="vp-infobar__right">
         <SkinPicker />
-        <div class="vp-infobar__balance">
-          <span class="vp-infobar__balance-label">Balance</span>
-          <span
-            class="vp-infobar__balance-value"
-            :class="game.stats.totalReturned >= game.stats.totalWagered ? 'vp-infobar__balance-value--up' : 'vp-infobar__balance-value--down'"
-          >
-            ${{ game.creditsAsDollars }}
-          </span>
-        </div>
       </div>
     </div>
 
@@ -268,6 +259,7 @@ onUnmounted(() => {
         >
           {{ skin.sign }}
         </div>
+        <MoneyBar />
         <GameMachine />
       </div>
       <div
@@ -328,35 +320,6 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.vp-infobar__balance {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(31, 41, 55, 0.5);
-  border: 1px solid rgba(55, 65, 81, 0.5);
-  border-radius: 6px;
-  padding: 3px 10px;
-}
-
-.vp-infobar__balance-label {
-  font-size: 0.65rem;
-  color: #6b7280;
-}
-
-.vp-infobar__balance-value {
-  font-family: 'Fira Code', monospace;
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.vp-infobar__balance-value--up {
-  color: var(--vp-win);
-}
-
-.vp-infobar__balance-value--down {
-  color: var(--vp-loss);
 }
 
 .vp-nav {
@@ -472,7 +435,8 @@ onUnmounted(() => {
     max-width: 740px;
     flex-shrink: 1;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    align-items: center;
   }
 
   .vp-infobar {

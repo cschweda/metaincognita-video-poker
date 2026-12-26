@@ -3,7 +3,9 @@ import { formatDollars } from '~/utils/format'
 
 const game = useGameStore()
 
-const isWin = computed(() => game.resultPayout > 0)
+// Getting your own bet back is not a win, and does not look like one
+const isPush = computed(() => game.resultPayout > 0 && game.resultPayout === game.coinsBet)
+const isWin = computed(() => game.resultPayout > 0 && !isPush.value)
 </script>
 
 <template>
@@ -23,6 +25,9 @@ const isWin = computed(() => game.resultPayout > 0)
       >
         <template v-if="isWin">
           &#9473;&#9473; {{ game.resultHandName }} &mdash; ${{ formatDollars(game.resultPayout, game.denomination) }} &#9473;&#9473;
+        </template>
+        <template v-else-if="isPush">
+          {{ game.resultHandName }}: your ${{ formatDollars(game.resultPayout, game.denomination) }} back
         </template>
         <template v-else-if="game.phase === 'result'">
           No Win

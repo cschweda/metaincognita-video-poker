@@ -18,9 +18,9 @@ function barOn(path: string) {
 }
 
 describe('the bottom bar', () => {
-  it.each(['/', '/game', '/history', '/analysis'])('has the same five on %s, and marks the page you are on', (path) => {
+  it.each(['/', '/game', '/history', '/analysis', '/trophies'])('has the same six on %s, and marks the page you are on', (path) => {
     const bar = barOn(path)
-    expect(bar.findAll('a[href^="/"], button').map(e => e.text())).toEqual(['Game', 'History', 'Stats', 'Story', 'Lab'])
+    expect(bar.findAll('a[href^="/"], button').map(e => e.text())).toEqual(['Game', 'History', 'Stats', 'Story', 'Lab', 'Trophies'])
     expect(bar.findAll('[aria-current="page"]').map(e => e.attributes('href'))).toEqual(path === '/' ? [] : [path])
   })
 
