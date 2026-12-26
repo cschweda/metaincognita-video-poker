@@ -7,7 +7,9 @@ import { summarize } from '~/utils/sessionStats'
 const open = defineModel<boolean>('open', { default: false })
 const game = useGameStore()
 
-const stats = computed(() => summarize(game.handHistory, game.coinsBet, game.payTable.hands.map(h => h.name)))
+/** The machine you are at, unless the session has been to others. */
+const tables = computed(() => game.tablesPlayed.length === 0 ? [game.payTable] : game.tablesPlayed)
+const stats = computed(() => summarize(game.handHistory, game.coinsBet, [...new Set(tables.value.flatMap(t => t.hands.map(h => h.name)))]))
 const money = (coins: number) => `${coins < 0 ? '−' : coins > 0 ? '+' : ''}$${formatDollars(Math.abs(coins), game.denomination)}`
 const plural = (n: number) => `${n} ${n === 1 ? 'hand' : 'hands'}`
 const totals = computed(() => [
@@ -20,7 +22,7 @@ const totals = computed(() => [
 <template>
   <UModal
     v-model:open="open"
-    :title="`Stats: ${game.payTable.variant} ${game.payTable.shortName}`"
+    :title="tables.length > 1 ? `Stats: ${tables.length} machines` : `Stats: ${tables[0]!.variant} ${tables[0]!.shortName}`"
     description="Every hand this session: what won, what lost, and how well you played it."
     close-icon="i-lucide-x"
   >
@@ -63,7 +65,7 @@ const totals = computed(() => [
         </p>
         <p>
           The machine has paid back <strong class="text-white">{{ game.effectiveReturn.toFixed(1) }}%</strong>.
-          With perfect play it averages {{ game.payTable.returnPct }}%, but only over a very large number of hands. A session is mostly luck.
+          With perfect play {{ game.payTable.variant }} {{ game.payTable.shortName }} averages {{ game.payTable.returnPct }}%, but only over a very large number of hands. A session is mostly luck.
         </p>
         <p data-test="stats-mistakes">
           <strong class="text-white">{{ game.stats.totalMistakes }}</strong>

@@ -87,6 +87,19 @@ describe('a session with a goal', () => {
     expect(game.cashedOut).toBe(false)
   })
 
+  it('goes on at another machine: same money, and every hand knows where it was played', async () => {
+    const game = useGameStore()
+    await endHandWith(120)
+    game.setPayTable('deuces-wild-full')
+    expect([game.credits, game.bought, game.goal, game.stats.handsPlayed]).toEqual([120, 100, 150, 1])
+    await playHand()
+    expect(game.stats.handsPlayed).toBe(2)
+    expect(game.tablesPlayed.map(t => t.id)).toEqual(['job-9-6', 'deuces-wild-full'])
+    expect(game.handHistory.map(h => h.payTableId)).toEqual(['deuces-wild-full', 'job-9-6'])
+    game.cashOut()
+    expect(game.personaResults[0]!.handsPlayed).toBe(2)
+  })
+
   it('another pay table after cashing out is a new session', async () => {
     const game = useGameStore()
     await endHandWith(120)

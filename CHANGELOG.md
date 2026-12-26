@@ -10,6 +10,7 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 - **Your money is the biggest number at the machine,** with up or down beside it and the distance to the goal. The bet visibly leaves and wins roll up. It replaces the small balance figures elsewhere on the page.
 - **Cash out** replaces End Session, and it is final. The results show what you left with, your best hand, the most you had, what mistakes cost you, and how the four other players would have done.
 - **Getting your bet back no longer looks like a win.** It says so in plain words, without the gold.
+- **The setup page is two columns,** games on the left, your goal, pay table and coin size on the right, with one big PLAY button that never scrolls out of view, on phones too.
 - The machine now fits the window in Classic too, so DEAL stays in view.
 
 ### Trophies
@@ -18,6 +19,7 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ### Fixed
 
+- **Changing machines keeps your money.** The choice was to stay at the old machine or start again with $25. Now your money, goal and hand history go with you, from the Machines page or the game tabs. Starting over is still there.
 - The hint said "Hold the pair of Sixs".
 - The selected game's Play Now button had low contrast.
 
