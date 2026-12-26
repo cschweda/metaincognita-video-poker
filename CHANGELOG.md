@@ -4,6 +4,15 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Skins
+
+- **Three optional looks besides Classic:** Canal, Garden and Neon Strip, picked from the Look menu at the machine and remembered. Classic is still the default and looks as it did.
+- **The room answers the game.** Lights sweep on the deal and the draw, cards land with a burst, holds light up, and wins grow from a few coins to a full-screen royal. The next deal ends any celebration at once.
+- **It gives nothing away.** Until the draw the scene knows the phase, the cards face up and the holds, never how good the hand is.
+- **Each look has its own music,** on the Game sound switch.
+- **DEAL is always in view in a skin:** the machine sizes itself to the window, and on phones the game tabs become two swipeable rows. The side panels can be hidden to see more of the room.
+- Reduced motion gets a still picture. Dealing, timing, pay tables and all the math are unchanged.
+
 ### Sound
 
 - Game sounds are a little louder than the casino crowd, as they are when you stand at the table. The quieter ones (chips, clicks, buttons) no longer get lost in it.

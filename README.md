@@ -448,8 +448,9 @@ The only CSP relaxation: `'unsafe-inline'` in `script-src` and `style-src` is re
 
 ## Session Features
 
-- **Fresh start by design** — every page load begins a new session (no cross-session carryover yet; only your two sound choices are remembered)
+- **Fresh start by design** — every page load begins a new session (no cross-session carryover yet; only your sound and look choices are remembered)
 - **Sound** — coins, cards, holds and results from the machine, and a casino crowd around you. Two switches in the top bar, Game sound and Casino crowd, turn each off separately; both start on
+- **Looks** — Classic, or one of three animated casino skins (Canal, Garden, Neon Strip) with their own music. The room reacts to the deal, your holds and the result, never to how good the dealt hand is. Play and math are the same in every look
 - **5-minute inactivity timeout** — auto-ends session and triggers persona comparison
 
 ## Accessibility

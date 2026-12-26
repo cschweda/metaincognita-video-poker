@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { useFitMachine } from '~/composables/useFitMachine'
+import { useSkin } from '~/composables/useSkin'
 import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 
 const game = useGameStore()
+const { skin, showPanels } = useSkin()
+const machineColumn = ref<HTMLElement | null>(null)
+useFitMachine(machineColumn, () => skin.value !== null, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet)
 const rulesOpen = ref(false)
 const confirmVariantOpen = ref(false)
 const pendingVariantTableId = ref<string | null>(null)
@@ -117,7 +122,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="vp-page">
+  <div
+    class="vp-page"
+    :class="{ skinned: skin }"
+    :data-skin="skin?.id"
+  >
+    <SkinScene
+      v-if="skin"
+      :skin="skin"
+    />
+
     <!-- TOP NAV -->
     <div class="vp-nav">
       <div class="vp-nav__inner">
@@ -228,6 +242,7 @@ onUnmounted(() => {
         <span class="vp-infobar__phase">{{ game.phase === 'idle' ? 'ready' : game.phase }}</span>
       </div>
       <div class="vp-infobar__right">
+        <SkinPicker />
         <div class="vp-infobar__balance">
           <span class="vp-infobar__balance-label">Balance</span>
           <span
@@ -246,13 +261,29 @@ onUnmounted(() => {
 
     <!-- MAIN: three columns -->
     <div class="vp-main">
-      <div class="vp-col-left">
+      <div
+        v-show="showPanels"
+        class="vp-col-left"
+      >
         <BankrollPanel />
       </div>
-      <div class="vp-col-center">
+      <div
+        ref="machineColumn"
+        class="vp-col-center"
+      >
+        <div
+          v-if="skin"
+          class="skin-sign"
+          aria-hidden="true"
+        >
+          {{ skin.sign }}
+        </div>
         <GameMachine />
       </div>
-      <div class="vp-col-right">
+      <div
+        v-show="showPanels"
+        class="vp-col-right"
+      >
         <TrainingPanel />
       </div>
     </div>

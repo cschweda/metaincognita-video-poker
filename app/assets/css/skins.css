@@ -1,0 +1,142 @@
+/* The skins. Every rule needs .skinned, which the game page has only when a look
+   other than Classic is picked, so nothing here can touch Classic. Three classes
+   deep on purpose: that outranks the components' own scoped styles. */
+@font-face { font-family: 'Bungee'; font-weight: 400; font-display: swap; src: url('/fonts/Bungee-Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Shrikhand'; font-weight: 400; font-display: swap; src: url('/fonts/Shrikhand-Regular.woff2') format('woff2'); }
+
+.vp-page[data-skin='canal'] {
+  --sk-font: 'Shrikhand', Georgia, serif;
+  --sk-beam: #ffc24a;
+  --sk-sign: linear-gradient(#fffdf0, #ffe08a 45%, #f09a2a 62%, #fff0c0 80%, #ff8a9a);
+  --sk-frame: linear-gradient(135deg, #fffaf0, #f0d9b0 16%, #b98a4a 32%, #fff4dc 50%, #c99a5a 68%, #fffaf0 84%, #a8743a);
+  --sk-body: linear-gradient(#123a8a, #1a1a6a 55%, #3a0a4a);
+  --sk-table: linear-gradient(#0a2466, #10184e);
+  --sk-column: #a3123c;
+  --sk-banner: linear-gradient(#c3113f, #5a0a4a);
+  --sk-back: repeating-linear-gradient(45deg, #0a6a8a 0 8px, #0a4a7a 8px 16px);
+  --sk-hold: linear-gradient(#bff6ff, #4ac8dc 45%, #14789a);
+  --sk-hold-edge: #0a4a66;
+  --sk-glass: rgba(16, 12, 56, 0.95);
+  --sk-page: #0a1450;
+}
+.vp-page[data-skin='garden'] {
+  --sk-font: 'Shrikhand', Georgia, serif;
+  --sk-beam: #ffb84a;
+  --sk-sign: linear-gradient(#ffffff, #ffe9a8 45%, #e8a02a 62%, #fff4c8 82%, #ffd77a);
+  --sk-frame: linear-gradient(135deg, #fff4c0, #e8b03a 20%, #8a5210 38%, #ffeaa0 52%, #c8861a 70%, #fff0b0 86%, #8a5210);
+  --sk-body: linear-gradient(#a00a2e, #6a0626 55%, #2e0414);
+  --sk-table: linear-gradient(#5a0520, #3a0418);
+  --sk-column: #0a6a44;
+  --sk-banner: linear-gradient(#0f7a4c, #053a28);
+  --sk-back: repeating-linear-gradient(45deg, #b3062f 0 8px, #d8244a 8px 16px);
+  --sk-hold: linear-gradient(#fff6d0, #f0c050 45%, #b87a14);
+  --sk-hold-edge: #6a4208;
+  --sk-glass: rgba(52, 5, 24, 0.95);
+  --sk-page: #3a0212;
+}
+.vp-page[data-skin='strip'] {
+  --sk-font: 'Bungee', Impact, sans-serif;
+  --sk-beam: #ff5ab0;
+  --sk-sign: linear-gradient(#ffffff, #fff27a 40%, #ff8ac8 80%, #ff5aa8);
+  --sk-frame: repeating-linear-gradient(90deg, #ff2a8a 0 24px, #ffd23f 24px 32px, #7a1ae0 32px 56px, #35f0ff 56px 64px);
+  --sk-body: linear-gradient(#4a1296, #2a0a6a 55%, #14043e);
+  --sk-table: linear-gradient(#1c0852, #12043a);
+  --sk-column: #b0106a;
+  --sk-banner: linear-gradient(#c4147a, #4a0a96);
+  --sk-back: repeating-linear-gradient(45deg, #6a1ad0 0 8px, #ff2a8a 8px 16px);
+  --sk-hold: linear-gradient(#d8fcff, #35e0f0 45%, #0a90b8);
+  --sk-hold-edge: #0a4a78;
+  --sk-glass: rgba(20, 6, 60, 0.95);
+  --sk-page: #0a0438;
+}
+
+/* The scene fills the window edge to edge */
+html:has(.skinned) { scrollbar-gutter: auto; }
+.vp-page.skinned { background: var(--sk-page); isolation: isolate; position: relative; }
+.vp-page.skinned > :not(.scene) { position: relative; z-index: 1; }
+
+/* A shorter top, so the whole machine and its DEAL button fit under it */
+.vp-page.skinned > .vp-nav { padding: 6px 12px 0; }
+.vp-page.skinned .vp-nav__sub-slot { margin-top: 5px; }
+.vp-page.skinned .vp-nav__tab, .vp-page.skinned .vp-nav__subtab { padding: 7px 12px; background: var(--sk-glass); border-color: #ffffff55; color: #fff; }
+.vp-page.skinned .vp-nav__tab--active, .vp-page.skinned .vp-nav__subtab--active { background: #ffe08a; border-color: #fff; color: #2a0a1a; font-weight: 700; }
+.vp-page.skinned .vp-nav__tab:disabled, .vp-page.skinned .vp-nav__subtab:disabled { opacity: 0.75; }
+.vp-page.skinned > .vp-infobar { width: auto; max-width: 1240px; margin: 5px auto 0; padding: 3px 14px; border-radius: 10px; background: var(--sk-glass); }
+.vp-page.skinned .vp-infobar__back, .vp-page.skinned .vp-infobar__link, .vp-page.skinned .vp-infobar__item, .vp-page.skinned .vp-infobar__balance-label, .vp-page.skinned .skin-picker label { color: #f3ecff; }
+.vp-page.skinned > .vp-footer { background: var(--sk-glass); margin-top: 24px; }
+
+/* Side panels: tinted, and still easy to read */
+.vp-page.skinned .bankroll-panel, .vp-page.skinned .training-panel { background: var(--sk-glass); border: 2px solid #ffe08a88; --vp-muted: #c4c4ee; --vp-muted-strong: #d8d8f6; }
+.vp-page.skinned .tp-rec-label, .vp-page.skinned .tp-phase-title { color: #ffd98a; }
+.vp-page.skinned .tp-phase-desc, .vp-page.skinned .tp-toggle { color: #e4def2; }
+.vp-page.skinned :is(.top-ev, .tcs-hold__ev, .tcs-dist__title, .hot-header > *, .thr__label, .thr__ev, .thr__result:not(.thr__result--win), .thr-rank, .tss-stat__label) { color: #cdc8e2; }
+.vp-page.skinned .tcs-dist__row.tcs-dist__row--nil { opacity: 0.88; }
+
+/* The sign */
+.vp-page.skinned .skin-sign { margin: 0 0 6px; text-align: center; font: 400 46px/1.15 var(--sk-font); background: var(--sk-sign); background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #1a0420) drop-shadow(0 0 14px var(--sk-beam)); }
+
+/* The machine: a metal frame with a ring of bulbs */
+.vp-page.skinned .machine { position: relative; margin: 0 auto; padding: 14px 18px 12px; gap: 6px; border: 12px solid transparent; border-radius: 26px; background: var(--sk-body) padding-box, var(--sk-frame) border-box; box-shadow: 0 0 46px color-mix(in srgb, var(--sk-beam) 60%, transparent), 0 18px 50px #000b; }
+.vp-page.skinned .machine::before { content: ''; position: absolute; inset: -9px; border: 5px dotted #fff8d0; border-radius: 22px; pointer-events: none; filter: drop-shadow(0 0 4px var(--sk-beam)); }
+
+/* The pay table, lettered like the real thing: yellow, with the bet's column lit */
+.vp-page.skinned .pay-table-wrapper { padding: 6px 8px; border: 2px solid #ffe08a; background: var(--sk-table); }
+.vp-page.skinned .pay-table .pay-table__hand-name, .vp-page.skinned .pay-table .pay-table__pay, .vp-page.skinned .pay-table .pay-table__coin-header, .vp-page.skinned .pay-table .pay-table__hand-header { padding-block: 1px; color: #ffe98a; font-weight: 600; }
+.vp-page.skinned .pay-table .pay-table__pay--active-col, .vp-page.skinned .pay-table .pay-table__coin-header--active { background: var(--sk-column); color: #fff; font-weight: 700; }
+.vp-page.skinned .pay-table .pay-table__row--winner td { background: #ffe24a; color: #2a0614; text-shadow: none; font-weight: 800; }
+.vp-page.skinned .pay-table__return { margin-top: 2px; color: #fff; }
+
+/* Cards and their buttons */
+.vp-page.skinned .card .card__front { border-color: #fff; box-shadow: 0 4px 14px #0008; }
+.vp-page.skinned .card--held .card__front { border-color: #ffd23f; box-shadow: 0 0 0 3px #ffd23f, 0 0 12px 3px var(--sk-beam); }
+.vp-page.skinned .card--dimmed { opacity: 0.68; }
+.vp-page.skinned .card .card__back { background: var(--sk-back); border: 4px solid #fff4d0; }
+.vp-page.skinned .held-badge { background: #d0103a; color: #fff; box-shadow: 0 0 14px var(--sk-beam); font-size: 0.68rem; }
+.vp-page.skinned .hold-btn { background: var(--sk-hold); border-color: #fff; color: #14041e; box-shadow: 0 4px 0 var(--sk-hold-edge), 0 6px 12px #0006; }
+.vp-page.skinned .hold-btn.hold-btn--active { background: linear-gradient(#fff6a0, #ffd02a 45%, #f09a12); box-shadow: 0 4px 0 #8a4a08, 0 0 22px var(--sk-beam); }
+.vp-page.skinned .hold-btn.hold-btn--disabled { opacity: 0.55; }
+
+/* Result and controls: meters on the left, one big DEAL on the right */
+.vp-page.skinned .result-display { min-height: 28px; }
+.vp-page.skinned .result-display__text--win { color: #fff27a; font-size: 1.25rem; text-shadow: 0 2px 0 #1a0420, 0 0 18px var(--sk-beam); }
+.vp-page.skinned .result-display__text--loss { color: #f0e6ff; }
+.vp-page.skinned .control-bar { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 16px; background: #0006; }
+.vp-page.skinned .control-bar__buttons { order: 2; }
+.vp-page.skinned .control-bar__credits { flex: 1; justify-content: flex-start; gap: 6px; padding: 0; font-size: 0.72rem; letter-spacing: 0.02em; color: #ffe65a; text-shadow: none; }
+.vp-page.skinned .control-bar__credits span { padding: 9px 10px; border: 1px solid #ffe08a99; border-radius: 8px; background: #0a0418; font-weight: 700; }
+.vp-page.skinned .control-bar__insert { order: 3; width: 100%; }
+.vp-page.skinned .ctrl-btn--primary { padding: 13px 34px; border: 3px solid #ffeeb0; border-radius: 99px; background: radial-gradient(circle at 50% 20%, #ff5a5a, #c8102e 55%, #7a0418); color: #fff; font: 400 1.25rem/1 var(--sk-font); letter-spacing: 0.04em; box-shadow: 0 5px 0 #4a0210, 0 0 24px #ff3a4a99; text-shadow: 0 2px 0 #4a0210; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vp-page.skinned .machine::before { animation: sk-bulbs 1.6s ease-in-out infinite; }
+  .vp-page.skinned .card--held .card__front { animation: sk-lamp 1.4s ease-in-out infinite; }
+}
+@keyframes sk-bulbs { 50% { opacity: 0.45; } }
+@keyframes sk-lamp { 50% { box-shadow: 0 0 0 3px #fff2a0, 0 0 6px 1px var(--sk-beam); } }
+
+@media (max-width: 1100px) {
+  /* One swipeable row each instead of five wrapped ones */
+  .vp-page.skinned .vp-nav__inner { display: flex; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
+  .vp-page.skinned .vp-nav__tab, .vp-page.skinned .vp-nav__subtab { flex: none; }
+  .vp-page.skinned > .vp-infobar { margin-inline: 10px; }
+  .vp-page.skinned .vp-main { padding-inline: 8px; }
+  .vp-page.skinned .vp-infobar__right { flex-wrap: wrap; justify-content: space-between; row-gap: 4px; }
+}
+@media (max-width: 1100px), (max-height: 840px) {
+  .vp-page.skinned .skin-sign { display: none; }
+}
+@media (max-width: 640px) {
+  .vp-page.skinned .machine { padding: 8px; border-width: 9px; }
+  .vp-page.skinned .machine::before { inset: -7px; border-width: 4px; }
+  .vp-page.skinned .vp-infobar__item:last-of-type { display: none; }
+  .vp-page.skinned .vp-infobar__right { width: 100%; gap: 6px; }
+  .vp-page.skinned .vp-infobar__right .vp-infobar__balance-label { display: none; }
+  .vp-page.skinned .skin-picker button { white-space: nowrap; }
+  .vp-page.skinned .skin-picker select { width: 92px; }
+  .vp-page.skinned .vp-infobar__balance { padding-inline: 6px; }
+  .vp-page.skinned .result-display__text--win { font-size: 0.86rem; letter-spacing: 0; white-space: nowrap; }
+  .vp-page.skinned .control-bar__credits { flex: 1 0 100%; justify-content: center; font-size: 0.6rem; }
+  .vp-page.skinned .control-bar__credits span { padding: 6px 7px; }
+  .vp-page.skinned .control-bar__buttons { flex: 1; }
+  .vp-page.skinned .ctrl-btn--primary { width: 100%; }
+}

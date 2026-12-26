@@ -1,6 +1,11 @@
-import { watch } from 'vue'
+import { onUnmounted, watch } from 'vue'
+import { useSkin } from '~/composables/useSkin'
 import { useGameStore } from '~/stores/game'
-import { play } from '~/utils/casinoAudio'
+import { play, playNotes } from '~/utils/casinoAudio'
+import type { Note } from '~/utils/casinoAudio'
+import { phrase, winMusic } from '~/utils/skins/music'
+import type { Tune } from '~/utils/skins/types'
+import { winTier } from '~/utils/winTier'
 
 const INSERTED_COINS = 20
 
@@ -10,6 +15,14 @@ const INSERTED_COINS = 20
  */
 export function useMachineSounds(): void {
   const game = useGameStore()
+  const { skin } = useSkin()
+
+  // A skin's music. The next deal cuts off whatever is still playing.
+  let stopTune = (): void => {}
+  function music(make: (tune: Tune) => Note[]): void {
+    stopTune()
+    stopTune = skin.value === null ? () => {} : playNotes(make(skin.value.tune))
+  }
 
   function onScreen() {
     return {
@@ -28,6 +41,7 @@ export function useMachineSounds(): void {
     if (paid > 0) play('coins', paid)
     if (paid < game.coinsBet) play('lose')
     else if (paid === game.coinsBet) play('push')
+    else if (skin.value !== null) music(tune => winMusic(tune, winTier(paid, game.coinsBet, game.resultHandName)))
     else play(isFourOfAKindOrBetter() ? 'bigWin' : 'win')
   }
 
@@ -39,7 +53,12 @@ export function useMachineSounds(): void {
 
   watch(onScreen, (now: Screen, before: Screen) => {
     if (now.phase !== before.phase) {
-      if (now.phase === 'dealing') play('coins', game.coinsBet)
+      if (now.phase === 'idle') stopTune()
+      if (now.phase === 'dealing') {
+        play('coins', game.coinsBet)
+        music(tune => phrase(tune, 'deal'))
+      }
+      if (now.phase === 'drawing') music(tune => phrase(tune, 'draw'))
       if (now.phase === 'drawing' && now.faceUp < before.faceUp) play('flip')
       if (now.phase === 'result') playResult()
     }
@@ -51,4 +70,7 @@ export function useMachineSounds(): void {
       play('coins', INSERTED_COINS)
     }
   })
+
+  watch(skin, () => stopTune())
+  onUnmounted(() => stopTune())
 }

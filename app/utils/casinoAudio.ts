@@ -152,7 +152,7 @@ async function loadCrowd(c: AudioContext): Promise<void> {
 function live(): boolean {
   return on.game && ctx !== null && ctx.state === 'running'
 }
-function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'sine', delay = 0, glideTo?: number): void {
+function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'sine', delay = 0, glideTo?: number, into: AudioNode = gameBus!): void {
   const t = ctx!.currentTime + delay
   const osc = ctx!.createOscillator()
   const gain = ctx!.createGain()
@@ -162,7 +162,7 @@ function tone(freq: number, dur: number, vol: number, type: OscillatorType = 'si
   gain.gain.setValueAtTime(0, t)
   gain.gain.linearRampToValueAtTime(vol, t + Math.min(0.01, dur * 0.2))
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  osc.connect(gain).connect(gameBus!)
+  osc.connect(gain).connect(into)
   osc.start(t)
   osc.stop(t + dur + 0.02)
 }
@@ -327,6 +327,24 @@ const CUES: Record<Cue, (n: number) => void> = {
 export function play(cue: Cue, n = 1): void {
   if (!live()) return
   CUES[cue](n)
+}
+
+export interface Note {
+  freq: number
+  /** seconds from now */
+  at: number
+  dur: number
+  vol: number
+  type: OscillatorType
+}
+/** Plays a tune on the game switch. Returns the way to cut it off. */
+export function playNotes(notes: readonly Note[]): () => void {
+  if (!live() || notes.length === 0) return () => {}
+  const c = ctx!
+  const channel = c.createGain()
+  channel.connect(gameBus!)
+  for (const n of notes) tone(n.freq, n.dur, n.vol, n.type, n.at, undefined, channel)
+  return () => channel.gain.setTargetAtTime(0, c.currentTime, 0.03)
 }
 
 /** Starts a lasting sound. Always call stop(), also when the visitor leaves. */

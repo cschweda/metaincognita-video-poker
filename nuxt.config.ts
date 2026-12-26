@@ -40,7 +40,7 @@ export default defineNuxtConfig({
     }
   },
 
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/skins.css'],
 
   ui: {
     colorMode: false
