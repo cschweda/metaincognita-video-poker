@@ -62,7 +62,7 @@ html:has(.skinned) { scrollbar-gutter: auto; }
 .vp-page.skinned .vp-nav__tab--active, .vp-page.skinned .vp-nav__subtab--active { background: #ffe08a; border-color: #fff; color: #2a0a1a; font-weight: 700; }
 .vp-page.skinned .vp-nav__tab:disabled, .vp-page.skinned .vp-nav__subtab:disabled { opacity: 0.75; }
 .vp-page.skinned > .vp-infobar { width: auto; max-width: 1240px; margin: 5px auto 0; padding: 3px 14px; border-radius: 10px; background: var(--sk-glass); }
-.vp-page.skinned .vp-infobar__item, .vp-page.skinned .vp-infobar__balance-label, .vp-page.skinned .skin-picker label { color: #f3ecff; }
+.vp-page.skinned .vp-infobar__item, .vp-page.skinned .skin-picker label { color: #f3ecff; }
 
 /* Side panels: tinted, and still easy to read */
 .vp-page.skinned .bankroll-panel, .vp-page.skinned .training-panel { background: var(--sk-glass); border: 2px solid #ffe08a88; --vp-muted: #c4c4ee; --vp-muted-strong: #d8d8f6; }
@@ -73,6 +73,9 @@ html:has(.skinned) { scrollbar-gutter: auto; }
 
 /* The sign */
 .vp-page.skinned .skin-sign { margin: 0 0 6px; text-align: center; font: 400 46px/1.15 var(--sk-font); background: var(--sk-sign); background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 #1a0420) drop-shadow(0 0 14px var(--sk-beam)); }
+
+/* Your money: a meter over the machine */
+.vp-page.skinned .money { border: 2px solid #ffe08a; background: #0a0418f2; box-shadow: 0 0 22px color-mix(in srgb, var(--sk-beam) 45%, transparent); }
 
 /* The machine: a metal frame with a ring of bulbs */
 .vp-page.skinned .machine { position: relative; margin: 0 auto; padding: 14px 18px 12px; gap: 6px; border: 12px solid transparent; border-radius: 26px; background: var(--sk-body) padding-box, var(--sk-frame) border-box; box-shadow: 0 0 46px color-mix(in srgb, var(--sk-beam) 60%, transparent), 0 18px 50px #000b; }
@@ -129,10 +132,8 @@ html:has(.skinned) { scrollbar-gutter: auto; }
   .vp-page.skinned .machine::before { inset: -7px; border-width: 4px; }
   .vp-page.skinned .vp-infobar__item:last-of-type { display: none; }
   .vp-page.skinned .vp-infobar__right { width: 100%; gap: 6px; }
-  .vp-page.skinned .vp-infobar__right .vp-infobar__balance-label { display: none; }
   .vp-page.skinned .skin-picker button { white-space: nowrap; }
   .vp-page.skinned .skin-picker select { width: 108px; }
-  .vp-page.skinned .vp-infobar__balance { padding-inline: 6px; }
   .vp-page.skinned .result-display__text--win { font-size: 0.86rem; letter-spacing: 0; white-space: nowrap; }
   .vp-page.skinned .control-bar__credits { flex: 1 0 100%; justify-content: center; font-size: 0.6rem; }
   .vp-page.skinned .control-bar__credits span { padding: 6px 7px; }

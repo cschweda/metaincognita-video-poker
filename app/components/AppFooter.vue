@@ -68,6 +68,13 @@ const linkProps = (to: string) => ({
         />
         Lab
       </NuxtLink>
+      <NuxtLink v-bind="linkProps('/trophies')">
+        <UIcon
+          name="i-lucide-trophy"
+          class="w-3.5 h-3.5 max-sm:hidden"
+        />
+        Trophies
+      </NuxtLink>
     </div>
     <div class="flex h-full items-center gap-3 min-w-0">
       <!-- the Lab reports its own run -->

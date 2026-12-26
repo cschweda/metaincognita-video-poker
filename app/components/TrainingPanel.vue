@@ -204,7 +204,7 @@ const showHistory = ref(false)
       <TrainingHandHistoryList v-if="showHistory" />
     </div>
 
-    <!-- PERSONA COMPARISON — shown after End Session -->
+    <!-- PERSONA COMPARISON — shown once the session is over -->
     <div
       v-if="game.sessionEnded && game.personaResults.length > 0"
       id="bot-comparison"

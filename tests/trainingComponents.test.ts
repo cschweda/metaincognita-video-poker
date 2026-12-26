@@ -82,6 +82,11 @@ describe('TrainingResultBanner', () => {
     expect(wrapper.text()).toContain('Won $2.50')
     expect(wrapper.text()).toContain('(net +$1.25)')
 
+    game.resultHandName = 'Jacks or Better'
+    game.resultPayout = 5
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.trb--even').text()).toContain('Your $1.25 back')
+
     game.resultHandName = null
     game.resultPayout = 0
     await wrapper.vm.$nextTick()

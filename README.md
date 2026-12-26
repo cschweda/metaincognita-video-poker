@@ -10,6 +10,16 @@ Part of the [Metaincognita Casino](https://metaincognita.com) simulator collecti
 
 ---
 
+### Play for something
+
+You sit down with $25 and a goal, $37.50 unless you pick another. The money bar over the machine shows what you have, whether you are up or down, and how far there is to go. There is no cash machine: reach the goal, cash out early, or go home with nothing.
+
+The setup page gives the honest odds before you start. Playing every hand right, about 51 in 100 people turn $25 into $37.50 on 9/6 Jacks or Better. On 6/5 it is 38, and on Double Double Bonus 28. At the end you see what you left with, the most you had, what your mistakes cost, and how four other players would have done with your cards.
+
+Prefer no pressure? **Practice** has no goal, and you can add credits.
+
+**Trophies** are for trying or learning something: 25 hands without a mistake, two pay tables of the same game, a session ended while ahead. None needs a bigger bet, a long session or a big win. They are kept in your browser.
+
 ## The Machine
 
 <p align="center">
@@ -21,7 +31,7 @@ Part of the [Metaincognita Casino](https://metaincognita.com) simulator collecti
 </p>
 
 - **Four looks.** Neon Strip is what you see first. Canal, Garden and the original Classic are in the **Look** menu at the machine, and your choice is remembered. Each casino look has its own music and an animated room that answers the deal, your holds and the result. It never hints at how good the dealt hand is, and play and math are the same in every look.
-- **Bottom bar, on every page.** Game, History, **Stats** (what won, what lost, and what your mistakes cost), **Story** (where the game you are playing came from) and **Lab** (simulate thousands of hands).
+- **Bottom bar, on every page.** Game, History, **Stats** (what won, what lost, and what your mistakes cost), **Story** (where the game you are playing came from), **Lab** (simulate thousands of hands) and **Trophies**.
 - **Top bar.** **← Machines** goes back to the machine selection and keeps your session, so you can resume it. The Metaincognita button leaves for the rest of the casino.
 
 ---
@@ -267,7 +277,7 @@ Session totals accumulate: "47 hands played, 3 mistakes, $0.42 left on the table
 
 ### Bot Persona Comparison
 
-End a session and your dealt hands are replayed through four player archetypes:
+Cash out and your dealt hands are replayed through four player archetypes:
 
 | Persona | Strategy | Exact return, 9/6 Jacks or Better |
 |---------|----------|-----------------------------------|
@@ -465,7 +475,7 @@ The only CSP relaxation: `'unsafe-inline'` in `script-src` and `style-src` is re
 
 ## Session Features
 
-- **Fresh start by design** — every page load begins a new session (no cross-session carryover yet; only your sound and look choices are remembered)
+- **Fresh start by design** — every page load begins a new session (no cross-session carryover yet; only your trophies, sound and look are remembered)
 - **Sound** — coins, cards, holds and results from the machine, and a casino crowd around you. Two switches in the top bar, Game sound and Casino crowd, turn each off separately; both start on
 - **5-minute inactivity timeout** — auto-ends session and triggers persona comparison
 

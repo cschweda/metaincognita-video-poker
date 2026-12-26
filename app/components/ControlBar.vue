@@ -9,8 +9,8 @@ const dealDrawLabel = computed(() => {
 const isActionDisabled = computed(() => {
   if (game.phase === 'dealing' || game.phase === 'drawing') return true
   if (game.phase === 'dealt') return false // can always draw
-  // idle or result: need enough credits to deal
-  return game.credits < game.coinsBet
+  // idle or result: need enough credits to deal, and not to have cashed out
+  return !game.canDeal
 })
 </script>
 
@@ -27,16 +27,15 @@ const isActionDisabled = computed(() => {
       </button>
     </div>
 
-    <!-- Credit readout — all in dollars -->
+    <!-- The balance is in the money bar above the machine -->
     <div class="control-bar__credits">
-      <span>BALANCE ${{ game.creditsAsDollars }}</span>
       <span>WON {{ game.stats.handsWon }}/{{ game.stats.handsPlayed }}</span>
       <span>BET ${{ game.betAsDollars }} (MAX)</span>
     </div>
 
     <!-- Insert credits -->
     <div
-      v-if="game.credits < game.coinsBet"
+      v-if="game.goal === null && !game.cashedOut && game.credits < game.coinsBet"
       class="control-bar__insert"
     >
       <button

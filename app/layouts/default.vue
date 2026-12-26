@@ -58,5 +58,6 @@ onUnmounted(() => {
     </main>
 
     <AppFooter />
+    <TrophyToast />
   </div>
 </template>

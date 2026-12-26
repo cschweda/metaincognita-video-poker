@@ -1,11 +1,18 @@
 <script setup lang="ts">
 import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 import { VARIANT_RULES } from '~/utils/variantRules'
+import { formatDollars } from '~/utils/format'
+import { BUY_IN, goalOdds, GOALS } from '~/utils/sessionGoal'
 
 const game = useGameStore()
 const router = useRouter()
 
 const selectedTable = ref(game.payTableId)
+// What to leave with. It takes effect when a session starts, never during one.
+const goal = ref<number | null>(game.goal)
+const money = (coins: number) => `$${formatDollars(coins, game.denomination).replace('.00', '')}`
+const odds = computed(() => goal.value === null ? null : goalOdds(selectedTable.value, goal.value))
+
 const rulesOpen = ref(false)
 const rulesVariant = ref('')
 
@@ -30,7 +37,7 @@ function openRules(variant: string) {
 // A session is in progress once a hand has been dealt. Starting a game or
 // changing the denomination replaces it, so both ask first — they used to
 // wipe the hand history silently, while the bottom bar's Game link resumed it.
-const sessionActive = computed(() => game.stats.handsPlayed > 0 || game.phase !== 'idle')
+const sessionActive = computed(() => !game.cashedOut && (game.stats.handsPlayed > 0 || game.phase !== 'idle'))
 
 const confirmOpen = ref(false)
 let pendingAction: (() => void) | null = null
@@ -61,6 +68,7 @@ function startGame(tableId?: string) {
   confirmIfSessionActive(() => {
     // Reset FIRST so phase is idle, then set pay table
     game.resetSession()
+    game.setGoal(goal.value)
     game.setPayTable(id)
     router.push('/game')
   })
@@ -80,7 +88,7 @@ function changeDenomination(value: number) {
           Video Poker Trainer
         </h1>
         <p class="text-gray-400 text-sm">
-          Choose your variant, pay table, and denomination to begin
+          You have {{ money(BUY_IN) }}. How much will you leave with?
         </p>
       </div>
 
@@ -137,6 +145,40 @@ function changeDenomination(value: number) {
         </template>
       </UModal>
 
+      <!-- The goal comes first: it is what the session is for -->
+      <fieldset class="bg-gray-800/40 border border-primary-500/40 rounded-lg px-4 py-3">
+        <legend class="px-1 text-sm font-semibold text-white">
+          Tonight's goal
+        </legend>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button
+            v-for="g in [...GOALS, null]"
+            :key="String(g)"
+            type="button"
+            class="rounded-md border px-3 py-2 text-center transition-all"
+            :class="goal === g ? 'border-primary-500 bg-primary-500/10 text-white' : 'border-gray-700/50 bg-gray-900/60 text-gray-300 hover:border-gray-600'"
+            :aria-pressed="goal === g"
+            :data-test="`goal-${g ?? 'none'}`"
+            @click="goal = g"
+          >
+            <span class="block text-lg font-bold tabular-nums">{{ g === null ? 'Practice' : money(g) }}</span>
+            <span class="block text-xs text-gray-400">{{ g === null ? 'no goal' : `win ${money(g - BUY_IN)}` }}</span>
+          </button>
+        </div>
+        <p
+          class="mt-2 text-xs text-gray-300"
+          data-test="goal-note"
+        >
+          <template v-if="odds !== null">
+            On {{ selectedPayTable.variant }} {{ selectedPayTable.shortName }}, about <strong class="text-white">{{ odds }} in 100</strong>
+            people who play every hand right get there before the money runs out. There is no cash machine, and you can cash out whenever you like.
+          </template>
+          <template v-else>
+            Play as long as you like, and add credits when you run out.
+          </template>
+        </p>
+      </fieldset>
+
       <!-- Variant grid — 3 columns. The whole card is a mouse hit area;
            the title button is the keyboard/AT path (the card itself can't be
            a button/radio — it contains the Play Now / Rules buttons). -->
@@ -184,7 +226,7 @@ function changeDenomination(value: number) {
             <button
               class="flex-1 text-[0.7rem] font-semibold py-1.5 rounded-md transition-all"
               :class="selectedGroup?.variant === group.variant
-                ? 'bg-primary-500 text-white hover:bg-primary-400'
+                ? 'bg-primary-500 text-gray-950 hover:bg-primary-400'
                 : 'bg-gray-700 text-gray-300 hover:bg-gray-600'"
               @click.stop="startGame(group.tables[0]!)"
             >
