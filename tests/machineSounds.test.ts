@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import type { VueWrapper } from '@vue/test-utils'
 import GameMachine from '../app/components/GameMachine.vue'
+import { useSkin } from '../app/composables/useSkin'
 import { useGameStore } from '../app/stores/game'
 import { play } from '../app/utils/casinoAudio'
 import { cards, installNuxtGlobals } from './helpers/nuxtGlobals'
@@ -34,6 +35,7 @@ async function playPat(hand: string) {
 
 describe('machine sounds', () => {
   beforeEach(() => {
+    useSkin().setSkin('classic')
     installNuxtGlobals()
     vi.useFakeTimers()
     wrapper = mount(GameMachine, { global: { stubs } })

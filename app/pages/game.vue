@@ -227,12 +227,6 @@ onUnmounted(() => {
 
     <!-- Info bar — matches NLH top bar pattern -->
     <div class="vp-infobar">
-      <NuxtLink
-        to="/"
-        class="vp-infobar__back"
-      >
-        <span>&larr;</span> Home
-      </NuxtLink>
       <div class="vp-infobar__center">
         <span
           v-if="game.stats.handsPlayed > 0 || game.phase !== 'idle'"
@@ -252,10 +246,6 @@ onUnmounted(() => {
             ${{ game.creditsAsDollars }}
           </span>
         </div>
-        <NuxtLink
-          to="/history"
-          class="vp-infobar__link"
-        >History</NuxtLink>
       </div>
     </div>
 
@@ -287,18 +277,13 @@ onUnmounted(() => {
         <TrainingPanel />
       </div>
     </div>
-
-    <!-- BOTTOM FOOTER -->
-    <div class="vp-footer">
-      <AppFooter />
-    </div>
   </div>
 </template>
 
 <style scoped>
 /* Page shell — NOT flexbox column, just a plain block so children can be independently centered */
 /* 100% (not 100vh) of the layout's scrolling <main>, which is the viewport less
-   the top status bar — 100vh here would overflow the shell by the bar's height */
+   the bars above and below it — 100vh here would overflow the shell */
 .vp-page {
   min-height: 100%;
   background: linear-gradient(180deg, #080812 0%, #121224 40%, #080812 100%);
@@ -314,20 +299,6 @@ onUnmounted(() => {
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
-}
-
-.vp-infobar__back {
-  font-size: 0.75rem;
-  color: #6b7280;
-  text-decoration: none;
-  transition: color 0.15s;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.vp-infobar__back:hover {
-  color: #e5e7eb;
 }
 
 .vp-infobar__center {
@@ -386,17 +357,6 @@ onUnmounted(() => {
 
 .vp-infobar__balance-value--down {
   color: var(--vp-loss);
-}
-
-.vp-infobar__link {
-  font-size: 0.75rem;
-  color: #6b7280;
-  text-decoration: none;
-  transition: color 0.15s;
-}
-
-.vp-infobar__link:hover {
-  color: #e5e7eb;
 }
 
 .vp-nav {
@@ -471,7 +431,7 @@ onUnmounted(() => {
   display: flex;
   justify-content: center;
   gap: 16px;
-  padding: 8px 16px;
+  padding: 8px 16px 16px;
   align-items: flex-start;
 }
 
@@ -481,8 +441,8 @@ onUnmounted(() => {
   flex-shrink: 0;
   position: sticky;
   top: 12px;
-  /* 12px gutter top and bottom, inside the viewport less the 37px status bar */
-  max-height: calc(100vh - 61px);
+  /* 12px gutter top and bottom, inside the window less the bars above and below */
+  max-height: calc(100vh - 96px);
   overflow-y: auto;
 }
 
@@ -520,12 +480,5 @@ onUnmounted(() => {
     row-gap: 4px;
     padding: 6px 12px;
   }
-}
-
-/* FOOTER — full viewport width, centered; the shared AppFooter supplies the
-   nav itself (its top border replaces the old vp-footer border) */
-.vp-footer {
-  width: 100%;
-  padding: 0 16px 16px;
 }
 </style>

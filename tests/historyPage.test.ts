@@ -5,7 +5,7 @@ import HistoryPage from '../app/pages/history.vue'
 import { useGameStore } from '../app/stores/game'
 import { installNuxtGlobals, uiStubs, historyEntry } from './helpers/nuxtGlobals'
 
-const stubs = { ...uiStubs, AppFooter: true, PersonaComparison: { template: '<div data-test="personas" />' } }
+const stubs = { ...uiStubs, PersonaComparison: { template: '<div data-test="personas" />' } }
 
 beforeEach(() => installNuxtGlobals())
 

@@ -10,7 +10,6 @@ const push = vi.fn()
 
 const stubs = {
   RulesModal: true,
-  AppFooter: true,
   UButton: { template: '<button><slot /></button>' },
   UModal: {
     props: ['open'],

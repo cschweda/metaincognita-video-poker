@@ -5,7 +5,7 @@ import { nextTick } from 'vue'
 import GameMachine from '../app/components/GameMachine.vue'
 import SkinPicker from '../app/components/SkinPicker.vue'
 import SkinScene from '../app/components/SkinScene.vue'
-import { useSkin } from '../app/composables/useSkin'
+import { DEFAULT_SKIN, useSkin } from '../app/composables/useSkin'
 import { useGameStore } from '../app/stores/game'
 import { play, playNotes } from '../app/utils/casinoAudio'
 import { SKINS } from '../app/utils/skins'
@@ -47,17 +47,18 @@ async function playPat(hand: string) {
 }
 
 describe('choosing a look', () => {
-  it('starts on Classic, remembers a choice, and ignores a look it does not know', () => {
+  it('remembers a choice, and ignores a look it does not know', () => {
     const { skinId, skin, setSkin } = useSkin()
-    expect(skin.value).toBeNull()
+    expect(skin.value, 'Classic is no skin at all').toBeNull()
     setSkin('garden')
     expect(localStorage.getItem('vp-skin')).toBe('garden')
     setSkin('volcano')
-    expect(skinId.value).toBe('classic')
+    expect(skinId.value).toBe(DEFAULT_SKIN)
   })
 
-  it.each([['strip', 'strip'], ['gone', 'classic'], [null, 'classic']])('a saved %s loads as %s', async (saved, id) => {
-    if (saved !== null) localStorage.setItem('vp-skin', saved)
+  it.each([['garden', 'garden'], ['classic', 'classic'], ['gone', 'strip'], [null, 'strip']])('a saved %s loads as %s', async (saved, id) => {
+    if (saved === null) localStorage.removeItem('vp-skin')
+    else localStorage.setItem('vp-skin', saved)
     vi.resetModules()
     const fresh = await import('../app/composables/useSkin')
     expect(fresh.useSkin().skinId.value).toBe(id)

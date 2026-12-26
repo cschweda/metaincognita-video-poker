@@ -5,6 +5,7 @@ import type { VueWrapper } from '@vue/test-utils'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import GamePage from '../app/pages/game.vue'
+import { useSkin } from '../app/composables/useSkin'
 import { useGameStore } from '../app/stores/game'
 
 vi.mock('~/utils/evAnalysisClient', () => ({
@@ -15,7 +16,6 @@ const stubs = {
   BankrollPanel: true,
   GameMachine: true,
   TrainingPanel: { template: '<button class="side-toggle">toggle</button>' },
-  AppFooter: true,
   RulesModal: true,
   UButton: { template: '<button><slot /></button>' },
   UModal: {
@@ -40,6 +40,7 @@ async function dealt() {
 }
 
 beforeEach(() => {
+  useSkin().setSkin('classic')
   const g = globalThis as Record<string, unknown>
   Object.assign(g, { computed, ref, onMounted, onUnmounted, useGameStore })
   setActivePinia(createPinia())

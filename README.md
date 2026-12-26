@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/og-image.png" alt="Video Poker Trainer" width="100%">
+  <img src="public/og-image.png" alt="Video Poker in lights over a royal flush, with a Venetian canal, a flower garden and a neon strip behind" width="100%">
 </p>
 
 # Video Poker Trainer
@@ -7,6 +7,22 @@
 A mathematically rigorous video poker training simulator with exhaustive hand analysis, real-time optimal play guidance, and statistical validation. Not a casino game — a casino *education tool* that teaches players to identify profitable machines, make mathematically optimal hold/discard decisions, and understand exactly how much their mistakes cost them.
 
 Part of the [Metaincognita Casino](https://metaincognita.com) simulator collection alongside the [No-Limit Hold'em Simulator](https://holdem.metaincognita.com) ([repo](https://github.com/cschweda/NLH-simulation)).
+
+---
+
+## The Machine
+
+<p align="center">
+  <img src="docs/images/look-strip.jpg" alt="The Neon Strip look: the machine in a lit frame in front of a night skyline" width="100%">
+</p>
+<p align="center">
+  <img src="docs/images/look-canal.jpg" alt="The Canal look: gondolas and lanterns at dusk" width="49%">
+  <img src="docs/images/look-garden.jpg" alt="The Garden look: giant flowers and parasols" width="49%">
+</p>
+
+- **Four looks.** Neon Strip is what you see first. Canal, Garden and the original Classic are in the **Look** menu at the machine, and your choice is remembered. Each casino look has its own music and an animated room that answers the deal, your holds and the result. It never hints at how good the dealt hand is, and play and math are the same in every look.
+- **Bottom bar, on every page.** Game, History, **Stats** (what won, what lost, and what your mistakes cost), **Story** (where the game you are playing came from) and **Lab** (simulate thousands of hands).
+- **Top bar.** **← Machines** goes back to the machine selection and keeps your session, so you can resume it. The Metaincognita button leaves for the rest of the casino.
 
 ---
 
@@ -381,6 +397,7 @@ The full design system specification — covering shared colors, typography, com
 
 ## Tech Stack
 
+- **Canvas 2D and Web Audio** — The animated rooms and all sound, with no media files for the skins
 - **Nuxt 4.4** — Vue 3 SPA (`ssr: false`)
 - **Nuxt UI 4.6** — Component library (modals, buttons, tooltips)
 - **Tailwind CSS 4** — Utility-first styling
@@ -450,7 +467,6 @@ The only CSP relaxation: `'unsafe-inline'` in `script-src` and `style-src` is re
 
 - **Fresh start by design** — every page load begins a new session (no cross-session carryover yet; only your sound and look choices are remembered)
 - **Sound** — coins, cards, holds and results from the machine, and a casino crowd around you. Two switches in the top bar, Game sound and Casino crowd, turn each off separately; both start on
-- **Looks** — Classic, or one of three animated casino skins (Canal, Garden, Neon Strip) with their own music. The room reacts to the deal, your holds and the result, never to how good the dealt hand is. Play and math are the same in every look
 - **5-minute inactivity timeout** — auto-ends session and triggers persona comparison
 
 ## Accessibility

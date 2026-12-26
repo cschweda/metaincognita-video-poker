@@ -17,7 +17,9 @@ function save(key: string, value: string): void {
     localStorage.setItem(key, value)
   } catch { /* storage unavailable: the choice lasts until the page closes */ }
 }
-const known = (id: string | null): SkinId => SKINS.find(s => s.id === id)?.id ?? 'classic'
+/** What a first-time visitor sees */
+export const DEFAULT_SKIN: SkinId = 'strip'
+const known = (id: string | null): SkinId => id === 'classic' ? id : SKINS.find(s => s.id === id)?.id ?? DEFAULT_SKIN
 
 // One look for the whole app, shared by everything that asks
 const skinId = ref<SkinId>(known(load(SKIN_KEY)))

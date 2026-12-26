@@ -6,7 +6,7 @@ import { useAnalysisStore } from '../app/stores/analysis'
 import type { SimulationResult } from '../app/utils/simulationWorker'
 import { installNuxtGlobals, uiStubs } from './helpers/nuxtGlobals'
 
-const stubs = { ...uiStubs, AppFooter: true }
+const stubs = { ...uiStubs }
 
 beforeEach(() => installNuxtGlobals())
 

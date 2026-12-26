@@ -204,7 +204,7 @@ onBeforeUnmount(() => {
 .scene { position: sticky; top: 0; height: 0; pointer-events: none; }
 .scene--back { z-index: 0; }
 .scene--front { z-index: 3; }
-.scene__box { position: absolute; inset: 0 0 auto; height: calc(100vh - 36px); overflow: hidden; }
+.scene__box { position: absolute; inset: 0 0 auto; height: calc(100vh - 72px); overflow: hidden; }
 canvas { display: block; width: 100%; height: 100%; }
 i { position: absolute; inset: 0; opacity: 0; }
 .scene__beams {

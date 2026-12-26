@@ -6,7 +6,7 @@ Approved 2026-12-26 (Canal first, then Garden and Neon Strip).
 luxury casino floor: every win looks alike and nothing outside the machine moves.
 
 **Goals**
-- Four looks: Classic (default, unchanged), Canal, Garden, Neon Strip.
+- Four looks: Classic (unchanged; the default until the same day, when Neon Strip replaced it), Canal, Garden, Neon Strip.
 - An animated scene behind the machine that answers the deal, each card, each
   hold, the draw and the result. Wins grow with the payout, up to a full-screen royal.
 - Each skin has its own music, on the existing Game sound switch.
