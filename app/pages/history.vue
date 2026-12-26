@@ -3,12 +3,16 @@ import type { Card } from '~/utils/cards'
 import type { HandHistoryEntry } from '~/stores/game'
 import { cardLabel } from '~/utils/cards'
 import { formatDollars, formatSignedDollars, formatHandNet, formatMistakeCost } from '~/utils/format'
+import { PAY_TABLES } from '~/utils/payTables'
 
 defineOptions({ name: 'History' })
 useHead({ title: 'Session History — Video Poker Trainer' })
 
 const game = useGameStore()
 
+/** The machines this session was played on; the one you are at before the first hand. */
+const tables = computed(() => game.tablesPlayed.length === 0 ? [game.payTable] : game.tablesPlayed)
+const tableNames = computed(() => tables.value.map(t => `${t.variant} (${t.shortName})`).join(', '))
 const activeTab = ref<'overview' | 'hands'>('overview')
 const expandedHand = ref<number | null>(null)
 
@@ -71,7 +75,7 @@ function optimalLabel(h: HandHistoryEntry, nothing: string): string {
 function exportHandHistory() {
   const lines: string[] = [
     `Video Poker Session History`,
-    `Variant: ${game.payTable.variant} (${game.payTable.shortName})`,
+    `Variant: ${tableNames.value}`,
     `Denomination: $${game.denomination.toFixed(2)}`,
     `Bet: ${game.coinsBet} coins ($${game.betAsDollars}/hand)`,
     `Hands: ${game.stats.handsPlayed} | Won: ${game.stats.handsWon} | Mistakes: ${game.stats.totalMistakes}`,
@@ -83,7 +87,7 @@ function exportHandHistory() {
 
   const history = [...game.handHistory].reverse()
   for (const h of history) {
-    lines.push(`Hand #${h.handNumber}`)
+    lines.push(`Hand #${h.handNumber}${tables.value.length > 1 ? `, ${PAY_TABLES[h.payTableId]!.variant} (${PAY_TABLES[h.payTableId]!.shortName})` : ''}`)
     lines.push(`  Dealt:   ${formatCards(h.dealtCards)}`)
     lines.push(`  Held:    ${h.playerHeld.length > 0 ? h.playerHeld.map(i => cardLabel(h.dealtCards[i]!)).join(' ') : '(nothing)'}`)
     lines.push(`  Optimal: ${optimalLabel(h, '(nothing)')}`)
@@ -108,7 +112,7 @@ function exportHandHistory() {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `vp-session-${game.payTable.variant.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.txt`
+  a.download = `vp-session-${tables.value.length > 1 ? 'several-machines' : tables.value[0]!.variant.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().slice(0, 10)}.txt`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -124,7 +128,7 @@ function exportHandHistory() {
             Session History
           </h1>
           <p class="text-sm text-gray-400 mt-0.5">
-            {{ game.payTable.variant }} ({{ game.payTable.shortName }})
+            {{ tableNames }}
             <span v-if="game.stats.handsPlayed > 0"> &middot; {{ game.stats.handsPlayed }} hands</span>
           </p>
         </div>

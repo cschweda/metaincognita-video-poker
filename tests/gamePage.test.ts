@@ -130,23 +130,13 @@ describe('game page — variant tabs', () => {
     expect(game.payTableId).toBe('deuces-wild-full')
   })
 
-  it('asks before switching variant mid-session, and Cancel keeps the game', async () => {
+  it('switches variant mid-session with the money and the hands so far', async () => {
     const game = useGameStore()
     game.stats.handsPlayed = 3
-    const tab = wrapper.findAll('.vp-nav__tab').find(t => t.text() === 'Deuces Wild')!
-    await tab.trigger('click')
-    expect(game.payTableId).toBe('job-9-6')
-    expect(wrapper.find('[role="dialog"]').exists()).toBe(true)
-
-    const [cancel, confirm] = wrapper.findAll('[role="dialog"] button')
-    await cancel!.trigger('click')
-    expect(game.payTableId).toBe('job-9-6')
-
-    await tab.trigger('click')
-    await wrapper.findAll('[role="dialog"] button')[1]!.trigger('click')
-    expect(confirm).toBeDefined()
-    expect(game.payTableId).toBe('deuces-wild-full')
-    expect(game.stats.handsPlayed).toBe(0)
+    game.credits = 85
+    await wrapper.findAll('.vp-nav__tab').find(t => t.text() === 'Deuces Wild')!.trigger('click')
+    expect(wrapper.find('[role="dialog"]').exists()).toBe(false)
+    expect([game.payTableId, game.credits, game.stats.handsPlayed]).toEqual(['deuces-wild-full', 85, 3])
   })
 })
 

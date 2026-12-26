@@ -8,39 +8,12 @@ const { skin, showPanels } = useSkin()
 const machineColumn = ref<HTMLElement | null>(null)
 useFitMachine(machineColumn, () => skin.value === null ? 1 : 1.3, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet, () => game.cashedOut)
 const rulesOpen = ref(false)
-const confirmVariantOpen = ref(false)
-const pendingVariantTableId = ref<string | null>(null)
 
-function requestVariantChange(tableId: string) {
-  const newVariant = PAY_TABLES[tableId]?.variant
-  const currentVariant = game.payTable.variant
-
+/** Another game: the money, the goal and the hands so far come along. */
+function changeVariant(tableId: string) {
   // The tab of the game already being played is not a "reset to the first
   // pay table" button: on 8/5 it used to jump silently back to 9/6
-  if (newVariant === currentVariant) return
-
-  // No session to lose — just switch
-  if (game.stats.handsPlayed === 0 || game.cashedOut) {
-    game.setPayTable(tableId)
-    return
-  }
-
-  // Different variant with active session — confirm first
-  pendingVariantTableId.value = tableId
-  confirmVariantOpen.value = true
-}
-
-function confirmVariantChange() {
-  if (pendingVariantTableId.value) {
-    game.setPayTable(pendingVariantTableId.value)
-  }
-  confirmVariantOpen.value = false
-  pendingVariantTableId.value = null
-}
-
-function cancelVariantChange() {
-  confirmVariantOpen.value = false
-  pendingVariantTableId.value = null
+  if (PAY_TABLES[tableId]?.variant !== game.payTable.variant) game.setPayTable(tableId)
 }
 
 const currentGroup = computed(() =>
@@ -141,7 +114,7 @@ onUnmounted(() => {
           class="vp-nav__tab"
           :class="{ 'vp-nav__tab--active': group.tables.includes(game.payTableId) }"
           :disabled="!game.canBet"
-          @click="requestVariantChange(group.tables[0]!)"
+          @click="changeVariant(group.tables[0]!)"
         >
           {{ group.variant }}
         </button>
@@ -177,53 +150,6 @@ onUnmounted(() => {
       v-model:open="rulesOpen"
       :variant="currentVariantName"
     />
-
-    <!-- Variant change confirmation -->
-    <UModal
-      v-model:open="confirmVariantOpen"
-      title="Switch Game?"
-      close-icon="i-lucide-x"
-    >
-      <template #body>
-        <div class="space-y-3 text-sm">
-          <p class="text-gray-300">
-            Switching to <strong class="text-white">{{ PAY_TABLES[pendingVariantTableId!]?.variant }}</strong> will reset your current session.
-          </p>
-          <div class="bg-gray-800/60 rounded-lg p-3 text-xs font-mono space-y-1">
-            <div class="flex justify-between">
-              <span class="text-gray-400">Hands played</span>
-              <span class="text-white">{{ game.stats.handsPlayed }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-400">Mistakes</span>
-              <span :class="game.stats.totalMistakes > 0 ? 'text-red-400' : 'text-green-400'">{{ game.stats.totalMistakes }}</span>
-            </div>
-            <div class="flex justify-between">
-              <span class="text-gray-400">EV lost</span>
-              <span class="text-amber-400">${{ game.stats.totalEVLost.toFixed(2) }}</span>
-            </div>
-          </div>
-          <p class="text-gray-400 text-xs">
-            Tip: Cash out first to see how your play compared to the bot personas before switching.
-          </p>
-          <div class="flex gap-2 justify-end pt-2">
-            <UButton
-              variant="ghost"
-              color="neutral"
-              @click="cancelVariantChange"
-            >
-              Cancel
-            </UButton>
-            <UButton
-              color="primary"
-              @click="confirmVariantChange"
-            >
-              Switch Game
-            </UButton>
-          </div>
-        </div>
-      </template>
-    </UModal>
 
     <!-- Info bar — matches NLH top bar pattern -->
     <div class="vp-infobar">
