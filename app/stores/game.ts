@@ -1,7 +1,7 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import type { Card } from '~/utils/cards'
-import { createDeck, shuffle } from '~/utils/cards'
+import { createDeck, cryptoRandomInt, shuffle } from '~/utils/cards'
 import { classifyForPayTable } from '~/utils/classify'
 import { PAY_TABLES, getPayForHand } from '~/utils/payTables'
 import type { PayTableDef } from '~/utils/payTables'
@@ -10,6 +10,8 @@ import { analyzeHandAsync } from '~/utils/evAnalysisClient'
 import { replayHandsThroughPersona, PERSONAS } from '~/utils/botPersonas'
 import { formatDollars } from '~/utils/format'
 import type { DealtHand, PersonaResult } from '~/utils/botPersonas'
+import { averageMultiplier, drawMultiplier, FEATURES, featureReturn } from '~/utils/multipliers'
+import type { FeatureId } from '~/utils/multipliers'
 import { BUY_IN, DEFAULT_GOAL } from '~/utils/sessionGoal'
 
 export type GamePhase = 'idle' | 'dealing' | 'dealt' | 'drawing' | 'result'
@@ -33,6 +35,11 @@ export interface HandHistoryEntry {
   hinted: boolean
   handResult: string | null
   payout: number
+  /** Every coin riding on it, the extra bet included */
+  bet: number
+  feature: FeatureId
+  /** What the pay was multiplied by; 1 when nothing was */
+  multiplier: number
   /** Credits on the machine once this hand was paid (reflects inserted credits) */
   balanceAfter: number
 }
@@ -53,7 +60,15 @@ export const useGameStore = defineStore('game', () => {
   // --- Configuration ---
   const payTableId = ref<string>('job-9-6')
   const denomination = ref<number>(0.25)
+  /** The pay table's column. The whole bet is betTotal. */
   const coinsBet = ref<number>(5)
+  /** The extra being paid for. Like the hints, a preference that outlives a session. */
+  const feature = ref<FeatureId>('none')
+  const betTotal = computed(() => coinsBet.value * FEATURES[feature.value].cost)
+  /** What is riding on the hand on the table, or rode on the last one */
+  const handBet = ref<number>(5)
+  /** The multiplier on show for this hand. Null until there is one, and a losing hand never learns what it missed. */
+  const multiplier = ref<number | null>(null)
   // Show the optimal play while the player is still deciding. Off = quiz
   // mode: the analysis is revealed only after the draw, so the mistake count
   // measures the player's own decisions. A preference, not session state —
@@ -90,6 +105,8 @@ export const useGameStore = defineStore('game', () => {
 
   // Guards against stale worker responses (new deal / reset supersedes old analysis)
   let analysisToken = 0
+  // Drawn with the cards, shown when its moment comes
+  let ticket = 1
   // Hands the player drew before their analysis arrived, keyed by the deal's
   // analysis token, each carrying the wager it was played for. A map, not a
   // slot: a fast player can draw two hands before either analysis lands, and
@@ -152,12 +169,12 @@ export const useGameStore = defineStore('game', () => {
 
   const canBet = computed(() => phase.value === 'idle' || phase.value === 'result')
   const canHold = computed(() => phase.value === 'dealt')
-  const canDeal = computed(() => canBet.value && !cashedOut.value && credits.value >= coinsBet.value)
+  const canDeal = computed(() => canBet.value && !cashedOut.value && credits.value >= betTotal.value)
   const canDraw = computed(() => phase.value === 'dealt')
   const anyHeld = computed(() => held.value.some(h => h))
 
   const creditsAsDollars = computed(() => formatDollars(credits.value, denomination.value))
-  const betAsDollars = computed(() => formatDollars(coinsBet.value, denomination.value))
+  const betAsDollars = computed(() => formatDollars(betTotal.value, denomination.value))
 
   /** Up or down on the session. A bet leaves the moment it is made. */
   const netCoins = computed(() => credits.value - bought.value)
@@ -168,6 +185,9 @@ export const useGameStore = defineStore('game', () => {
   const canMove = computed(() => canBet.value && !cashedOut.value && (goal.value === null ? credits.value > 0 : credits.value >= coinsBet.value))
   const goalReached = computed(() => goal.value !== null && canBet.value && credits.value >= goal.value)
   const broke = computed(() => goal.value !== null && canBet.value && credits.value < coinsBet.value)
+
+  /** What perfect play returns on this machine with this extra, in percent */
+  const expectedReturn = computed(() => featureReturn(payTableId.value, feature.value))
 
   const effectiveReturn = computed(() => {
     if (stats.value.totalWagered === 0) return 0
@@ -227,6 +247,11 @@ export const useGameStore = defineStore('game', () => {
     }
   }
 
+  /** Another way to bet, between hands only. */
+  function setFeature(id: FeatureId) {
+    if (canBet.value) feature.value = id
+  }
+
   function toggleHold(index: number) {
     if (!canHold.value) return
     if (index < 0 || index > 4) return
@@ -253,7 +278,9 @@ export const useGameStore = defineStore('game', () => {
     hinted = showHints.value
 
     // Deduct bet
-    credits.value -= coinsBet.value
+    handBet.value = betTotal.value
+    credits.value -= handBet.value
+    multiplier.value = null
 
     // Reset state
     resultHandName.value = null
@@ -280,9 +307,14 @@ export const useGameStore = defineStore('game', () => {
     const dealtCards = fullDeck.slice(0, 5)
     const remainingCards = fullDeck.slice(5)
     const pt = payTable.value
+    // Settled now, with the cards, so nothing the player does can change it
+    const extra = FEATURES[feature.value]
+    ticket = extra.id === 'none' || (extra.id === 'head-start' && classifyCurrentHand(dealtCards) === null)
+      ? 1
+      : drawMultiplier(extra, cryptoRandomInt)
     // A replay never draws more than five cards, so only the top five of the
     // draw pile are kept — the full 47 added ~4KB to every hand of a session.
-    dealtDecks.value.push({ cards: [...dealtCards], remaining: remainingCards.slice(0, 5), payTableId: pt.id })
+    dealtDecks.value.push({ cards: [...dealtCards], remaining: remainingCards.slice(0, 5), payTableId: pt.id, bet: handBet.value, multiplier: ticket })
     const deckEntryIndex = dealtDecks.value.length - 1
 
     // Start EV computation in the worker, in parallel with the deal animation
@@ -331,6 +363,7 @@ export const useGameStore = defineStore('game', () => {
 
     scheduleAnimation(() => {
       faceDown.value = [false, false, false, false, false]
+      if (feature.value === 'head-start' && ticket > 1) multiplier.value = ticket
       phase.value = 'dealt'
     }, 600)
   }
@@ -345,7 +378,10 @@ export const useGameStore = defineStore('game', () => {
 
     // Capture dealt hand for history, and the wager this hand is played for
     const dealtCards = [...hand.value] as Card[]
+    // A misplayed card costs what the hand would have paid, so multiplied hands
+    // cost more. A Lucky Dip isn't known yet: it counts at its average.
     const wagerDollars = coinsBet.value * denomination.value
+      * (feature.value === 'lucky-dip' ? averageMultiplier(FEATURES['lucky-dip']) : ticket)
 
     phase.value = 'drawing'
 
@@ -388,11 +424,13 @@ export const useGameStore = defineStore('game', () => {
         resultHandName.value = handName
 
         if (handName) {
-          const payout = getPayForHand(payTable.value, handName, coinsBet.value)
+          const payout = getPayForHand(payTable.value, handName, coinsBet.value) * ticket
           resultPayout.value = payout
+          multiplier.value = ticket > 1 ? ticket : null
           credits.value += payout
           winningRowIndex.value = payTable.value.hands.findIndex(h => h.name === handName)
-          stats.value.handsWon++
+          // Paid less than it cost is not a win
+          if (payout >= handBet.value) stats.value.handsWon++
           stats.value.totalReturned += payout
         } else {
           resultPayout.value = 0
@@ -401,7 +439,7 @@ export const useGameStore = defineStore('game', () => {
 
         // Update stats
         stats.value.handsPlayed++
-        stats.value.totalWagered += coinsBet.value
+        stats.value.totalWagered += handBet.value
         tickClock()
 
         // Evaluate the player's decision against optimal. The analysis runs
@@ -447,6 +485,9 @@ export const useGameStore = defineStore('game', () => {
           hinted,
           handResult: handName,
           payout: resultPayout.value,
+          bet: handBet.value,
+          feature: feature.value,
+          multiplier: handName ? ticket : 1,
           balanceAfter: credits.value
         })
 
@@ -558,6 +599,7 @@ export const useGameStore = defineStore('game', () => {
     resultHandName.value = null
     resultPayout.value = 0
     winningRowIndex.value = -1
+    multiplier.value = null
     allHoldOptions.value = []
     optimalPlay.value = null
     playerAnalysis.value = null
@@ -624,6 +666,10 @@ export const useGameStore = defineStore('game', () => {
     payTableId,
     denomination,
     coinsBet,
+    feature,
+    betTotal,
+    handBet,
+    multiplier,
     showHints,
     phase,
     credits,
@@ -669,6 +715,7 @@ export const useGameStore = defineStore('game', () => {
     canMove,
     broke,
     effectiveReturn,
+    expectedReturn,
     currentHoldAnalysis,
     sessionElapsedMinutes,
     handsPerHour,
@@ -676,6 +723,7 @@ export const useGameStore = defineStore('game', () => {
 
     // Actions
     setPayTable,
+    setFeature,
     toggleHold,
     deal,
     draw,

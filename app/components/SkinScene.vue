@@ -57,7 +57,7 @@ watch(() => game.phase, (phase) => {
     fury = 0
     return
   }
-  const won = winTier(game.resultPayout, game.coinsBet, game.resultHandName)
+  const won = winTier(game.resultPayout, game.handBet, game.resultHandName)
   tier.value = won
   fury = FURY[won]
   resultAt = last

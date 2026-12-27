@@ -4,7 +4,7 @@ import { formatDollars, formatSignedDollars } from '~/utils/format'
 // Win/loss banner at the top of the result phase.
 const game = useGameStore()
 // A hand that only returns the bet is neither
-const outcome = computed(() => game.resultPayout > game.coinsBet ? 'win' : game.resultPayout === game.coinsBet ? 'even' : 'loss')
+const outcome = computed(() => game.resultPayout > game.handBet ? 'win' : game.resultPayout === game.handBet ? 'even' : 'loss')
 </script>
 
 <template>
@@ -24,19 +24,19 @@ const outcome = computed(() => game.resultPayout > game.coinsBet ? 'win' : game.
         class="trb__payout"
       >
         Won ${{ formatDollars(game.resultPayout, game.denomination) }}
-        <span class="trb__net">(net {{ formatSignedDollars(game.resultPayout - game.coinsBet, game.denomination) }})</span>
+        <span class="trb__net">(net {{ formatSignedDollars(game.resultPayout - game.handBet, game.denomination) }})</span>
       </div>
       <div
         v-else-if="outcome === 'even'"
         class="trb__payout trb__payout--even"
       >
-        Your ${{ game.betAsDollars }} back. Nothing won or lost.
+        Your ${{ formatDollars(game.handBet, game.denomination) }} back. Nothing won or lost.
       </div>
       <div
         v-else
         class="trb__payout trb__payout--loss"
       >
-        Lost ${{ game.betAsDollars }}
+        Lost ${{ formatDollars(game.handBet - game.resultPayout, game.denomination) }}
       </div>
     </div>
   </div>

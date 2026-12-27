@@ -14,7 +14,7 @@ const title = computed(() => {
   if (game.netCoins > 0) return 'You quit while you were ahead'
   return game.netCoins < 0 ? 'You kept some of it' : 'You broke even'
 })
-const best = computed(() => game.handHistory.reduce((a, h) => h.payout > (a?.payout ?? game.coinsBet) ? h : a, null as typeof game.handHistory[number] | null))
+const best = computed(() => game.handHistory.reduce((a, h) => h.payout - h.bet > (a ? a.payout - a.bet : 0) ? h : a, null as typeof game.handHistory[number] | null))
 /** The most you had after any hand. Credits added in practice would blur it, so only for a goal. */
 const peak = computed(() => game.goal === null
   ? null

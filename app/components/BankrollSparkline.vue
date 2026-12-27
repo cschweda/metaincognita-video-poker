@@ -12,6 +12,7 @@ interface SparkPoint {
   balance: number
   handNum: number
   payout: number
+  bet: number
   handResult: string | null
   isWin: boolean
 }
@@ -28,14 +29,14 @@ const sparkData = computed<SparkPoint[]>(() => {
   if (game.handHistory.length < 2) return []
   const history = [...game.handHistory].reverse()
   const balance = START_BALANCE
-  const points: { balance: number, handNum: number, payout: number, handResult: string | null }[] = [
-    { balance, handNum: 0, payout: 0, handResult: null }
+  const points: { balance: number, handNum: number, payout: number, bet: number, handResult: string | null }[] = [
+    { balance, handNum: 0, payout: 0, bet: 0, handResult: null }
   ]
 
   for (const h of history) {
     // The machine's real balance after the hand — a running bet/payout sum
     // from 100 drifted from it as soon as credits were inserted
-    points.push({ balance: h.balanceAfter, handNum: h.handNumber, payout: h.payout, handResult: h.handResult })
+    points.push({ balance: h.balanceAfter, handNum: h.handNumber, payout: h.payout, bet: h.bet, handResult: h.handResult })
   }
 
   const balances = points.map(p => p.balance)
@@ -50,8 +51,9 @@ const sparkData = computed<SparkPoint[]>(() => {
     balance: p.balance,
     handNum: p.handNum,
     payout: p.payout,
+    bet: p.bet,
     handResult: p.handResult,
-    isWin: p.payout > 0
+    isWin: p.payout >= p.bet
   }))
 })
 
@@ -83,7 +85,7 @@ function dotLabel(pt: SparkPoint): string {
   if (pt.handNum === 0) {
     return `Start: $${formatDollars(pt.balance, game.denomination)}`
   }
-  const swing = formatHandNet(pt.payout, game.coinsBet, game.denomination)
+  const swing = formatHandNet(pt.payout, pt.bet, game.denomination)
   return `#${pt.handNum}: ${pt.handResult || 'No Win'} ${swing} → $${formatDollars(pt.balance, game.denomination)}`
 }
 </script>

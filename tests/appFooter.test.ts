@@ -57,7 +57,7 @@ describe('what the bar shows', () => {
   })
 
   it('adds up to the money that moved', () => {
-    const s = summarize([0, 5, 10, 4000].map((payout, i) => historyEntry(i + 1, { payout })), 5, [])
+    const s = summarize([0, 5, 10, 4000].map((payout, i) => historyEntry(i + 1, { payout })), [])
     expect(s).toMatchObject({ hands: 4, won: 2, lost: 1, even: 1, wonCoins: 4000, lostCoins: 5, net: 3995 })
   })
 })

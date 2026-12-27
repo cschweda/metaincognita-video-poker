@@ -66,6 +66,9 @@ export function historyEntry(handNumber: number, over: Partial<HandHistoryEntry>
     hinted: true,
     handResult: null,
     payout: 0,
+    bet: 5,
+    feature: 'none',
+    multiplier: 1,
     balanceAfter: 100 - handNumber * 5,
     ...over
   }

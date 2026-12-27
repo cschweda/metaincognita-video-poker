@@ -22,6 +22,18 @@ Prefer no pressure? **Practice** has no goal, and you can add credits.
 
 **Trophies** are for trying or learning something: 25 hands without a mistake, two pay tables of the same game, a session ended while ahead. None needs a bigger bet, a long session or a big win. They are kept in your browser.
 
+### Multipliers
+
+Two optional extra bets, on any machine. The best cards to hold never change, because a multiplier scales every way of playing the hand by the same amount.
+
+| On 9/6 Jacks or Better, at 25¢ | Bet | What you get | Pays back | 100 perfect hands |
+|---|---|---|---|---|
+| Regular | $1.25 | the pay table | 99.54% | −$0.57 |
+| **Head Start** | $2.50 | dealt a winner? ×2 to ×100 (×3 on average) appears before you draw | 96.27% | −$9.32 |
+| **Lucky Dip** | $3.75 | every winning hand pays ×2 to ×10 | 97.55% | −$9.19 |
+
+The idea comes from machines casinos added in 2026. Their makers' odds aren't published as far as we could find, so these rules are our own. The returns are exact, summed over every possible deal. The Lab still tests regular bets only.
+
 ## The Machine
 
 <p align="center">

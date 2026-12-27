@@ -5,6 +5,12 @@ const route = useRoute()
 // The casino is around you on the setup page and at the machine, not on the reading pages.
 watch(() => route.path, path => setOnFloor(/^\/(game\/?)?$/.test(path)), { immediate: true })
 
+// <main> scrolls, not the window, so the browser doesn't take a new page to its top
+const main = ref<HTMLElement | null>(null)
+watch(() => route.path, () => {
+  if (main.value) main.value.scrollTop = 0
+}, { flush: 'post' })
+
 let stopAudio = (): void => {}
 onMounted(() => {
   stopAudio = initCasinoAudio()
@@ -53,7 +59,10 @@ onUnmounted(() => {
       <SoundSwitches class="ml-auto" />
     </nav>
 
-    <main class="flex-1 min-h-0 overflow-y-auto">
+    <main
+      ref="main"
+      class="flex-1 min-h-0 overflow-y-auto"
+    >
       <slot />
     </main>
 

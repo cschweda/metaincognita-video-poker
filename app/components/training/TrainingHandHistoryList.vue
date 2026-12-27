@@ -34,9 +34,9 @@ const hiddenCount = computed(() => Math.max(0, game.handHistory.length - RECENT_
         >No Win</span>
         <span
           class="thl-payout"
-          :class="entry.payout >= game.coinsBet ? '' : 'thl-payout--loss'"
+          :class="entry.payout >= entry.bet ? '' : 'thl-payout--loss'"
         >
-          {{ formatHandNet(entry.payout, game.coinsBet, game.denomination) }}
+          {{ formatHandNet(entry.payout, entry.bet, game.denomination) }}
         </span>
       </div>
       <div class="thl-cards">

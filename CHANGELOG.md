@@ -4,6 +4,16 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ## [Unreleased]
 
+### Multipliers
+
+- **Two optional extra bets.** Head Start doubles the bet and puts ×2 to ×100 on any hand dealt as a winner, before you draw. Lucky Dip triples it and multiplies every win by 2 to 10. The rules are our own, and every chance is listed.
+- **The price is on show:** the exact return, what 100 perfect hands cost on average, and your chance of reaching the goal, for each pay table.
+- Being paid less than you bet is not called a win, and a losing hand is never told what it missed.
+
+### Fixed
+
+- A new page opens at its top. On a phone the machine could open half scrolled away.
+
 ### Playing for money
 
 - **Every session has a goal.** You bring $25 and pick what to leave with: $31.25, $37.50 or $50 (more at higher denominations). The setup page gives the odds of getting there with perfect play, for the pay table you picked. **Practice** is the old way: no goal, and credits whenever you want them.
