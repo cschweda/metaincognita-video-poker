@@ -12,6 +12,7 @@ All notable changes to the Video Poker Trainer will be documented in this file.
 
 ### Fixed
 
+- The rows in the bankroll panel are easier to hit, and read out what they show.
 - A new page opens at its top. On a phone the machine could open half scrolled away.
 
 ### Playing for money
