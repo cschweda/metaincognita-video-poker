@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FEATURES } from '~/utils/multipliers'
 import type { Card } from '~/utils/cards'
 import type { HandHistoryEntry } from '~/stores/game'
 import { cardLabel } from '~/utils/cards'
@@ -21,7 +22,7 @@ const profitTimeline = computed(() => {
   const history = [...game.handHistory].reverse()
   let running = 0
   return history.map((h) => {
-    running += (h.payout - game.coinsBet) * game.denomination
+    running += (h.payout - h.bet) * game.denomination
     return running
   })
 })
@@ -50,11 +51,12 @@ const profitTimelineMaxAbs = computed(() => {
 // Net of the wager, like every other per-hand figure on this page
 const biggestWin = computed(() => {
   let best = 0
-  for (const h of game.handHistory) best = Math.max(best, h.payout - game.coinsBet)
+  for (const h of game.handHistory) best = Math.max(best, h.payout - h.bet)
   return best * game.denomination
 })
 
-const biggestLoss = computed(() => game.coinsBet * game.denomination)
+const biggestLoss = computed(() =>
+  game.handHistory.reduce((most, h) => Math.max(most, h.bet - h.payout), 0) * game.denomination)
 
 const mistakeHands = computed(() =>
   game.handHistory.filter(h => h.wasMistake)
@@ -77,7 +79,7 @@ function exportHandHistory() {
     `Video Poker Session History`,
     `Variant: ${tableNames.value}`,
     `Denomination: $${game.denomination.toFixed(2)}`,
-    `Bet: ${game.coinsBet} coins ($${game.betAsDollars}/hand)`,
+    `Bet: ${game.betTotal} coins ($${game.betAsDollars}/hand)${game.feature === 'none' ? '' : `, ${FEATURES[game.feature].name}`}`,
     `Hands: ${game.stats.handsPlayed} | Won: ${game.stats.handsWon} | Mistakes: ${game.stats.totalMistakes}`,
     `Return: ${game.effectiveReturn.toFixed(2)}% | EV Lost: $${game.stats.totalEVLost.toFixed(2)}`,
     ``,
@@ -92,7 +94,7 @@ function exportHandHistory() {
     lines.push(`  Held:    ${h.playerHeld.length > 0 ? h.playerHeld.map(i => cardLabel(h.dealtCards[i]!)).join(' ') : '(nothing)'}`)
     lines.push(`  Optimal: ${optimalLabel(h, '(nothing)')}`)
     lines.push(`  Final:   ${formatCards(h.finalCards)}`)
-    lines.push(`  Result:  ${h.handResult || 'No Win'} | Payout: $${formatDollars(h.payout, game.denomination)} | Net: ${formatHandNet(h.payout, game.coinsBet, game.denomination)}`)
+    lines.push(`  Result:  ${h.handResult || 'No Win'}${h.multiplier > 1 ? ` ×${h.multiplier}` : ''} | Bet: $${formatDollars(h.bet, game.denomination)} | Payout: $${formatDollars(h.payout, game.denomination)} | Net: ${formatHandNet(h.payout, h.bet, game.denomination)}`)
     if (h.wasMistake) {
       lines.push(`  ** MISTAKE: cost ${formatMistakeCost(h.mistakeCost)} | Your EV: ${h.playerEV.toFixed(4)} | Optimal EV: ${h.optimalEV.toFixed(4)}`)
     }
@@ -380,9 +382,9 @@ function exportHandHistory() {
               </span>
               <span
                 class="font-mono text-sm w-16 text-right font-bold"
-                :class="h.payout > game.coinsBet ? 'text-green-400' : h.payout === game.coinsBet ? 'text-gray-400' : 'text-red-400'"
+                :class="h.payout > h.bet ? 'text-green-400' : h.payout === h.bet ? 'text-gray-400' : 'text-red-400'"
               >
-                {{ formatHandNet(h.payout, game.coinsBet, game.denomination) }}
+                {{ formatHandNet(h.payout, h.bet, game.denomination) }}
               </span>
               <span class="text-gray-500 text-xs">{{ expandedHand === h.handNumber ? '&#9660;' : '&#9654;' }}</span>
             </button>
@@ -461,7 +463,7 @@ function exportHandHistory() {
                 <span
                   v-if="h.payout > 0"
                   class="text-green-400 font-mono font-bold"
-                >${{ formatDollars(h.payout, game.denomination) }} paid</span>
+                >${{ formatDollars(h.payout, game.denomination) }} paid{{ h.multiplier > 1 ? ` (×${h.multiplier})` : '' }}</span>
               </div>
             </div>
           </div>

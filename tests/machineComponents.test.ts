@@ -187,10 +187,10 @@ describe('CardHand', () => {
 })
 
 describe('GameMachine', () => {
-  it('stacks pay table, hand, result and controls', () => {
+  it('stacks pay table, extra bet, hand, result and controls', () => {
     const wrapper = mount(GameMachine, {
-      global: { stubs: { PayTableDisplay: true, CardHand: true, ResultDisplay: true, ControlBar: true } }
+      global: { stubs: { PayTableDisplay: true, FeatureBar: true, CardHand: true, ResultDisplay: true, ControlBar: true } }
     })
-    expect(wrapper.find('.machine').element.children).toHaveLength(4)
+    expect(wrapper.find('.machine').element.children).toHaveLength(5)
   })
 })

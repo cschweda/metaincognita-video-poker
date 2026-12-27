@@ -6,7 +6,7 @@ import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 const game = useGameStore()
 const { skin, showPanels } = useSkin()
 const machineColumn = ref<HTMLElement | null>(null)
-useFitMachine(machineColumn, () => skin.value === null ? 1 : 1.3, () => showPanels.value, () => game.payTableId, () => game.credits < game.coinsBet, () => game.cashedOut)
+useFitMachine(machineColumn, () => skin.value === null ? 1 : 1.3, () => showPanels.value, () => game.payTableId, () => game.credits < game.betTotal, () => game.cashedOut)
 const rulesOpen = ref(false)
 
 /** Another game: the money, the goal and the hands so far come along. */

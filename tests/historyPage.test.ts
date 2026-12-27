@@ -118,7 +118,7 @@ describe('history page', () => {
     expect(exported).toContain('Hands: 3 | Won: 2 | Mistakes: 1')
     expect(exported.indexOf('Hand #1')).toBeLessThan(exported.indexOf('Hand #3'))
     expect(exported).toContain('Optimal: (not analyzed)')
-    expect(exported).toContain('Result:  Full House | Payout: $11.25 | Net: +$10.00')
+    expect(exported).toContain('Result:  Full House | Bet: $1.25 | Payout: $11.25 | Net: +$10.00')
     expect(exported).toContain('** MISTAKE: cost $0.31 | Your EV: 0.4000 | Optimal EV: 0.6500')
     expect(exported).toContain('Perfect Pat      133.33%  Net: +$1.25')
 

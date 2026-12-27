@@ -14,7 +14,7 @@ export function useTrophyWatch(): void {
     if (hands === 0) return
     trophies.earn('first-hand')
     trophies.played(game.payTableId)
-    if (game.resultPayout === game.coinsBet) trophies.earn('push')
+    if (game.resultPayout === game.handBet) trophies.earn('push')
   })
   // Hands are graded a moment after they are played, so this follows the grades
   watch(() => [longestCleanRun(game.handHistory, false), longestCleanRun(game.handHistory, true)] as const, ([clean, solo]) => {

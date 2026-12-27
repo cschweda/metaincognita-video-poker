@@ -1,3 +1,5 @@
+import type { FeatureId } from './multipliers'
+
 /** The money a session starts with, in coins: twenty bets. */
 export const BUY_IN = 100
 
@@ -23,7 +25,34 @@ export const GOAL_ODDS: Record<string, readonly [number, number, number]> = {
   'deuces-wild-full': [62, 49, 34]
 }
 
-export function goalOdds(payTableId: string, goal: number): number | null {
+/** The same, betting on an extra every hand. 60,000 sessions each, on 1.5 million hands played by exact math. */
+export const HEAD_START_ODDS: Record<string, readonly [number, number, number]> = {
+  'job-9-6': [46, 36, 26],
+  'job-8-6': [46, 35, 24],
+  'job-8-5': [45, 35, 24],
+  'job-7-5': [44, 33, 22],
+  'job-6-5': [42, 31, 21],
+  'bonus-8-5': [45, 34, 24],
+  'double-bonus-10-7': [38, 29, 20],
+  'bonus-deluxe-8-6': [34, 25, 16],
+  'ddb-9-6': [34, 26, 17],
+  'deuces-wild-full': [48, 38, 27]
+}
+export const LUCKY_DIP_ODDS: Record<string, readonly [number, number, number]> = {
+  'job-9-6': [53, 43, 30],
+  'job-8-6': [52, 42, 30],
+  'job-8-5': [52, 41, 29],
+  'job-7-5': [52, 40, 27],
+  'job-6-5': [51, 38, 26],
+  'bonus-8-5': [52, 40, 28],
+  'double-bonus-10-7': [43, 34, 24],
+  'bonus-deluxe-8-6': [40, 29, 19],
+  'ddb-9-6': [40, 29, 19],
+  'deuces-wild-full': [51, 40, 29]
+}
+
+export function goalOdds(payTableId: string, goal: number, feature: FeatureId = 'none'): number | null {
+  const table = feature === 'head-start' ? HEAD_START_ODDS : feature === 'lucky-dip' ? LUCKY_DIP_ODDS : GOAL_ODDS
   const i = (GOALS as readonly number[]).indexOf(goal)
-  return GOAL_ODDS[payTableId]?.[i] ?? null
+  return table[payTableId]?.[i] ?? null
 }

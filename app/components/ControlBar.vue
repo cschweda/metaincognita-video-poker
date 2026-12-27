@@ -30,12 +30,12 @@ const isActionDisabled = computed(() => {
     <!-- The balance is in the money bar above the machine -->
     <div class="control-bar__credits">
       <span>WON {{ game.stats.handsWon }}/{{ game.stats.handsPlayed }}</span>
-      <span>BET ${{ game.betAsDollars }} (MAX)</span>
+      <span>BET ${{ game.betAsDollars }} {{ game.feature === 'none' ? '(MAX)' : '' }}</span>
     </div>
 
     <!-- Insert credits -->
     <div
-      v-if="game.goal === null && !game.cashedOut && game.credits < game.coinsBet"
+      v-if="game.goal === null && !game.cashedOut && game.credits < game.betTotal"
       class="control-bar__insert"
     >
       <button

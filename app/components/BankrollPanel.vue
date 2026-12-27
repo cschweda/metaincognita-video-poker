@@ -87,7 +87,7 @@ const netResult = computed(() => {
         v-if="game.stats.handsPlayed > 0"
         label="Return"
         :value="`${game.effectiveReturn.toFixed(1)}%`"
-        :tooltip="`Your actual return: ${game.effectiveReturn.toFixed(2)}%. Theoretical optimal for this pay table: ${game.payTable.returnPct}%. The gap is variance + any mistakes.`"
+        :tooltip="`Your actual return: ${game.effectiveReturn.toFixed(2)}%. Theoretical optimal for this pay table and bet: ${game.expectedReturn}%. The gap is variance + any mistakes.`"
         :value-class="returnColor"
       />
     </div>
@@ -125,7 +125,7 @@ const netResult = computed(() => {
         </div>
         <div
           class="bp-hand-result"
-          :class="game.resultPayout > game.coinsBet ? 'bp-hand-result--win' : 'bp-hand-result--loss'"
+          :class="game.resultPayout > game.handBet ? 'bp-hand-result--win' : 'bp-hand-result--loss'"
         >
           {{ game.resultHandName || 'No Win' }}
         </div>
@@ -133,10 +133,10 @@ const netResult = computed(() => {
              pays 1:1 returns the bet, so it reads +$0.00, not +$1.25 -->
         <div
           class="bp-hand-payout"
-          :class="{ 'bp-hand-payout--loss': game.resultPayout < game.coinsBet }"
+          :class="{ 'bp-hand-payout--loss': game.resultPayout < game.handBet }"
           data-test="last-hand-net"
         >
-          {{ formatHandNet(game.resultPayout, game.coinsBet, game.denomination) }}
+          {{ formatHandNet(game.resultPayout, game.handBet, game.denomination) }}
         </div>
         <!-- A verdict only once this hand's analysis has landed: wasOptimal
              defaults to true, so an unanalyzed hand must not read OPTIMAL -->
