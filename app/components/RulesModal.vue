@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { formatDollars, formatSignedDollars } from '~/utils/format'
+import { FEATURE_LIST, featureReturn, per100Hands, tickets } from '~/utils/multipliers'
+import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 import { VARIANT_RULES } from '~/utils/variantRules'
 
 const props = defineProps<{
@@ -12,6 +15,8 @@ watch(open, (now) => {
 })
 
 const rules = computed(() => VARIANT_RULES[props.variant])
+/** The best pay table of this game, for the price of the extras */
+const extrasTable = computed(() => PAY_TABLES[PAY_TABLE_GROUPS.find(g => g.variant === props.variant)?.tables[0] ?? 'job-9-6']!)
 </script>
 
 <template>
@@ -106,6 +111,52 @@ const rules = computed(() => VARIANT_RULES[props.variant])
           </div>
         </section>
 
+        <!-- Multipliers -->
+        <section class="rules-section">
+          <h3 class="rules-heading">
+            Multipliers
+          </h3>
+          <p class="rules-text">
+            Two extra bets, both optional. <strong>Head Start</strong> doubles the bet: when you're dealt a paying hand, a multiplier from ×2 to ×100 (×3 on average) appears before you draw, and it applies to whatever the hand ends up paying. <strong>Lucky Dip</strong> triples the bet: every winning hand is multiplied, from ×2 to ×10.
+          </p>
+          <p class="rules-text">
+            The best cards to hold never change. A multiplier scales every way of playing the hand by the same amount, so the best one stays the best.
+          </p>
+          <table
+            class="rules-extras"
+            data-test="rules-extras"
+          >
+            <thead>
+              <tr>
+                <th>{{ extrasTable.shortName }}, bet at 25¢ a coin</th>
+                <th>Pays back</th>
+                <th>100 hands</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="f in FEATURE_LIST"
+                :key="f.id"
+              >
+                <td>{{ f.name }}, ${{ formatDollars(5 * f.cost, 0.25) }}</td>
+                <td>{{ featureReturn(extrasTable.id, f.id) }}%</td>
+                <td>{{ formatSignedDollars(per100Hands(extrasTable.id, f.id, 5), 0.25) }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="rules-text">
+            <template
+              v-for="f in FEATURE_LIST.slice(1)"
+              :key="f.id"
+            >
+              {{ f.name }}, out of {{ tickets(f).toLocaleString('en-US') }} tickets: {{ f.bag.map(([m, n]) => `×${m} on ${n}`).join(', ') }}.
+            </template>
+          </p>
+          <p class="rules-text">
+            These are our own rules. Casinos have machines like these, but we couldn't find their makers' odds published, so don't expect the same numbers there.
+          </p>
+        </section>
+
         <!-- Strategy notes -->
         <section class="rules-section">
           <h3 class="rules-heading">
@@ -169,6 +220,10 @@ const rules = computed(() => VARIANT_RULES[props.variant])
 </template>
 
 <style scoped>
+.rules-extras { width: 100%; margin: 8px 0; border-collapse: collapse; font-size: 0.8rem; color: #dcdcf6; }
+.rules-extras th { padding: 4px 6px; text-align: left; font-weight: 600; color: #b9b9dc; }
+.rules-extras td { padding: 4px 6px; border-top: 1px solid #33335a; font-variant-numeric: tabular-nums; }
+
 .rules-body {
   display: flex;
   flex-direction: column;

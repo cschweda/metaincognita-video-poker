@@ -7,6 +7,7 @@ useMachineSounds()
 <template>
   <div class="machine">
     <PayTableDisplay />
+    <FeatureBar />
     <CardHand />
     <ResultDisplay />
     <ControlBar />

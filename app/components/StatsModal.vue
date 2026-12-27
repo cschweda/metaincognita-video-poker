@@ -1,5 +1,6 @@
 <!-- The session so far: what won, what lost, and how well it was played. -->
 <script setup lang="ts">
+import { FEATURES } from '~/utils/multipliers'
 import { computed } from 'vue'
 import { formatDollars } from '~/utils/format'
 import { summarize } from '~/utils/sessionStats'
@@ -9,7 +10,7 @@ const game = useGameStore()
 
 /** The machine you are at, unless the session has been to others. */
 const tables = computed(() => game.tablesPlayed.length === 0 ? [game.payTable] : game.tablesPlayed)
-const stats = computed(() => summarize(game.handHistory, game.coinsBet, [...new Set(tables.value.flatMap(t => t.hands.map(h => h.name)))]))
+const stats = computed(() => summarize(game.handHistory, [...new Set(tables.value.flatMap(t => t.hands.map(h => h.name)))]))
 const money = (coins: number) => `${coins < 0 ? '−' : coins > 0 ? '+' : ''}$${formatDollars(Math.abs(coins), game.denomination)}`
 const plural = (n: number) => `${n} ${n === 1 ? 'hand' : 'hands'}`
 const totals = computed(() => [
@@ -65,7 +66,7 @@ const totals = computed(() => [
         </p>
         <p>
           The machine has paid back <strong class="text-white">{{ game.effectiveReturn.toFixed(1) }}%</strong>.
-          With perfect play {{ game.payTable.variant }} {{ game.payTable.shortName }} averages {{ game.payTable.returnPct }}%, but only over a very large number of hands. A session is mostly luck.
+          With perfect play {{ game.payTable.variant }} {{ game.payTable.shortName }} averages {{ game.expectedReturn }}%{{ game.feature === 'none' ? '' : ` with ${FEATURES[game.feature].name}` }}, but only over a very large number of hands. A session is mostly luck.
         </p>
         <p data-test="stats-mistakes">
           <strong class="text-white">{{ game.stats.totalMistakes }}</strong>

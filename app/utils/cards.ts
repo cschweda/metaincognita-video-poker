@@ -52,7 +52,7 @@ export function createDeck(): Card[] {
  * every value is exactly equally likely (a bare modulo would bias low values
  * by ~n/2^32 — immaterial in practice, but exactness is this app's brand).
  */
-function cryptoRandomInt(n: number): number {
+export function cryptoRandomInt(n: number): number {
   const limit = Math.floor(0x100000000 / n) * n
   const arr = new Uint32Array(1)
   let x: number

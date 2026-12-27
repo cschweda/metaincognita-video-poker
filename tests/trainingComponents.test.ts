@@ -249,7 +249,7 @@ describe('StatRow', () => {
   it('is a button whose label carries the value and the explanation', () => {
     const wrapper = mount(StatRow, { props: { label: 'Net', value: '+$1.25', tooltip: 'Returned minus wagered.', valueClass: 'good' }, global })
     const button = wrapper.find('button')
-    expect(button.attributes('aria-label')).toBe('Net: +$1.25. Returned minus wagered.')
+    expect(button.text().replace(/\s+/g, ' ')).toMatch(/^Net ?\+\$1\.25 ?\. Returned minus wagered\.$/)
     expect(wrapper.find('.stat-row__value').classes()).toContain('good')
   })
 })

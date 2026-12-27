@@ -17,13 +17,13 @@ withDefaults(defineProps<{
     <button
       type="button"
       class="stat-row"
-      :aria-label="`${label}: ${value}. ${tooltip}`"
     >
       <span class="stat-row__label">{{ label }}</span>
       <span
         class="stat-row__value"
         :class="valueClass"
       >{{ value }}</span>
+      <span class="sr-only">. {{ tooltip }}</span>
     </button>
   </UTooltip>
 </template>
@@ -33,7 +33,8 @@ withDefaults(defineProps<{
 .stat-row {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+  min-height: 24px;
   width: 100%;
   font-size: 0.65rem;
   padding: 0;

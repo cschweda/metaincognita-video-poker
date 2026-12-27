@@ -39,9 +39,9 @@ export function useMachineSounds(): void {
   function playResult(): void {
     const paid = game.resultPayout
     if (paid > 0) play('coins', paid)
-    if (paid < game.coinsBet) play('lose')
-    else if (paid === game.coinsBet) play('push')
-    else if (skin.value !== null) music(tune => winMusic(tune, winTier(paid, game.coinsBet, game.resultHandName)))
+    if (paid < game.handBet) play('lose')
+    else if (paid === game.handBet) play('push')
+    else if (skin.value !== null) music(tune => winMusic(tune, winTier(paid, game.handBet, game.resultHandName)))
     else play(isFourOfAKindOrBetter() ? 'bigWin' : 'win')
   }
 

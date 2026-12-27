@@ -4,8 +4,10 @@ import { formatDollars } from '~/utils/format'
 const game = useGameStore()
 
 // Getting your own bet back is not a win, and does not look like one
-const isPush = computed(() => game.resultPayout > 0 && game.resultPayout === game.coinsBet)
-const isWin = computed(() => game.resultPayout > 0 && !isPush.value)
+const isPush = computed(() => game.resultPayout > 0 && game.resultPayout === game.handBet)
+// An extra bet can pay less than it cost. That is not a win either
+const isShort = computed(() => game.resultPayout > 0 && game.resultPayout < game.handBet)
+const isWin = computed(() => game.resultPayout > game.handBet)
 </script>
 
 <template>
@@ -28,6 +30,9 @@ const isWin = computed(() => game.resultPayout > 0 && !isPush.value)
         </template>
         <template v-else-if="isPush">
           {{ game.resultHandName }}: your ${{ formatDollars(game.resultPayout, game.denomination) }} back
+        </template>
+        <template v-else-if="isShort">
+          {{ game.resultHandName }}: ${{ formatDollars(game.resultPayout, game.denomination) }} back of ${{ formatDollars(game.handBet, game.denomination) }}
         </template>
         <template v-else-if="game.phase === 'result'">
           No Win

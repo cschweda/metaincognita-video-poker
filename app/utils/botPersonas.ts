@@ -312,6 +312,9 @@ export interface DealtHand {
   optimalHeld?: number[]
   /** Pay table the hand was actually dealt on (sessions can switch tables mid-way) */
   payTableId?: string
+  /** Every coin that rode on it, and what a win was multiplied by; a regular bet when absent */
+  bet?: number
+  multiplier?: number
 }
 
 /**
@@ -326,10 +329,10 @@ export function replayHandsThroughPersona(
 ): PersonaResult {
   const persona = PERSONAS.find(p => p.id === personaId)!
   let totalPayout = 0
-  const totalWagered = dealtHands.length * coins
+  const totalWagered = dealtHands.reduce((n, h) => n + (h.bet ?? coins), 0)
   const handResults: { handName: string | null, payout: number }[] = []
 
-  for (const { cards, remaining, optimalHeld, payTableId } of dealtHands) {
+  for (const { cards, remaining, optimalHeld, payTableId, multiplier = 1 } of dealtHands) {
     // Score each hand under the table it was actually dealt on
     const handTable = (payTableId && PAY_TABLES[payTableId]) || payTable
 
@@ -349,7 +352,7 @@ export function replayHandsThroughPersona(
 
     // Classify and pay under the hand's own table
     const handName = classifyForPayTable(finalHand, handTable)
-    const payout = handName === 'Nothing' ? 0 : getPayForHand(handTable, handName, coins)
+    const payout = handName === 'Nothing' ? 0 : getPayForHand(handTable, handName, coins) * multiplier
     totalPayout += payout
     handResults.push({
       handName: handName === 'Nothing' ? null : handName,

@@ -2,6 +2,7 @@
 import { PAY_TABLES, PAY_TABLE_GROUPS } from '~/utils/payTables'
 import { VARIANT_RULES } from '~/utils/variantRules'
 import { formatDollars } from '~/utils/format'
+import { FEATURE_LIST, FEATURES, featureReturn, per100Hands } from '~/utils/multipliers'
 import { BUY_IN, goalOdds, GOALS } from '~/utils/sessionGoal'
 
 const game = useGameStore()
@@ -11,7 +12,8 @@ const selectedTable = ref(game.payTableId)
 // What to leave with. It takes effect when a session starts, never during one.
 const goal = ref<number | null>(game.goal)
 const money = (coins: number) => `$${formatDollars(coins, game.denomination).replace('.00', '')}`
-const odds = computed(() => goal.value === null ? null : goalOdds(selectedTable.value, goal.value))
+const odds = computed(() => goal.value === null ? null : goalOdds(selectedTable.value, goal.value, game.feature))
+const average = computed(() => per100Hands(selectedTable.value, game.feature, game.coinsBet))
 
 /** Under PLAY: what the press will do. */
 const playNote = computed(() => {
@@ -333,11 +335,41 @@ function changeDenomination(value: number) {
             >
               <template v-if="odds !== null">
                 On {{ selectedPayTable.variant }} {{ selectedPayTable.shortName }}, about <strong class="text-white">{{ odds }} in 100</strong>
-                people who play every hand right get there before the money runs out. There is no cash machine, and you can cash out whenever you like.
+                people who play every hand right get there before the money runs out{{ game.feature === 'none' ? '' : `, with ${FEATURES[game.feature].name} on every hand` }}. There is no cash machine, and you can cash out whenever you like.
               </template>
               <template v-else>
                 Play as long as you like, and add credits when you run out.
               </template>
+            </p>
+          </fieldset>
+
+          <fieldset class="bg-gray-800/40 border border-gray-700/30 rounded-lg px-4 py-3">
+            <legend class="px-1 text-sm font-semibold text-white">
+              Multipliers
+            </legend>
+            <div class="grid grid-cols-3 gap-2">
+              <button
+                v-for="f in FEATURE_LIST"
+                :key="f.id"
+                type="button"
+                class="rounded-md border px-1 py-1.5 text-center transition-all"
+                :class="game.feature === f.id ? 'border-primary-500 bg-primary-500/10 text-white' : 'border-gray-700/50 bg-gray-900/60 text-gray-300 hover:border-gray-600'"
+                :aria-pressed="game.feature === f.id"
+                :disabled="!game.canBet"
+                :data-test="`extra-${f.id}`"
+                @click="game.setFeature(f.id)"
+              >
+                <span class="block text-sm font-bold">{{ f.name }}</span>
+                <span class="block text-xs text-gray-400 tabular-nums">${{ formatDollars(game.coinsBet * f.cost, game.denomination) }} a hand</span>
+              </button>
+            </div>
+            <p
+              class="mt-2 text-xs text-gray-300"
+              data-test="extra-note"
+            >
+              {{ FEATURES[game.feature].how }} Pays back <strong class="text-white">{{ featureReturn(selectedTable, game.feature) }}%</strong>.
+              Played perfectly, 100 hands {{ average < 0 ? 'cost' : 'win' }}
+              <strong class="text-white">${{ formatDollars(Math.abs(average), game.denomination) }}</strong> on average.
             </p>
           </fieldset>
 

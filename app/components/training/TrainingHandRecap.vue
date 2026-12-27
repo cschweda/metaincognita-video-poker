@@ -98,7 +98,7 @@ const reason = computed(() =>
             :class="entry.payout > 0 ? 'thr__result--win' : 'thr__result--loss'"
           >
             {{ entry.handResult || 'No Win' }}
-            <span v-if="entry.payout > 0"> &mdash; paid ${{ formatDollars(entry.payout, game.denomination) }}</span>
+            <span v-if="entry.payout > 0"> &mdash; paid ${{ formatDollars(entry.payout, game.denomination) }}{{ entry.multiplier > 1 ? ` (×${entry.multiplier})` : '' }}</span>
           </div>
         </div>
       </div>

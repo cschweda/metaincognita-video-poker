@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { FEATURES } from '~/utils/multipliers'
+
 const game = useGameStore()
 
 const tableFlash = ref(false)
@@ -63,9 +65,9 @@ watch(() => game.payTableId, () => {
     </table>
 
     <div class="pay-table__return">
-      <span :class="{ 'pay-table__return--positive': game.payTable.returnPct >= 100 }">
-        Return: {{ game.payTable.returnPct }}%
-        <template v-if="game.payTable.returnPct >= 100"> &#10022; Player Advantage</template>
+      <span :class="{ 'pay-table__return--positive': game.expectedReturn >= 100 }">
+        Return: {{ game.expectedReturn }}%{{ game.feature === 'none' ? '' : ` with ${FEATURES[game.feature].name}` }}
+        <template v-if="game.expectedReturn >= 100"> &#10022; Player Advantage</template>
       </span>
     </div>
   </div>
